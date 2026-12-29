@@ -15,6 +15,8 @@ const usage = `usage: fhb <command> [flags]
   grade   grades one harness
   check   checks the benchmark itself: every harness in hidden/ must get its
           expected score, and the unit tests must miss every bug
+  budget  measures how many executions a harness needs for each bug
+  models  asks models for harnesses through Claude Code
 
 "fhb <command> -h" lists the flags.
 `
@@ -24,8 +26,11 @@ var errExpected = errors.New("not as expected")
 
 func main() {
 	commands := map[string]func(context.Context, []string) error{
-		"grade": gradeCommand,
-		"check": checkCommand,
+		"grade":  gradeCommand,
+		"check":  checkCommand,
+		"budget": budgetCommand,
+		"models": modelsCommand,
+		"tool":   toolCommand,
 	}
 	if len(os.Args) < 2 || commands[os.Args[1]] == nil {
 		fmt.Fprint(os.Stderr, usage)
