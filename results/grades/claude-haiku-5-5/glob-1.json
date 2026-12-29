@@ -1,0 +1,207 @@
+{
+  "subject": "glob",
+  "score": 85.71428571428571,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"cmd***\")\nstring(\"cmd/a/b\")\n",
+          "message": "fuzz_test.go:205: Match(\"cmd***\", \"cmd/a/b\") = false, want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[!a-c]x\")\nstring(\"\\x8ax\")\n",
+          "message": "fuzz_test.go:205: Match(\"[!a-c]x\", \"\\x8ax\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x02Y\\x02\\xe9\\xe9\")\n[]byte(\"\\x02Y\\x02\\xe9\\xe9\")\n",
+          "message": "fuzz_test.go:238: Match(\"/[!b-c]/[!b-c][!b-c]\", \"/-///\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[+\\x1d9-\")\nstring(\"I\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [5] with length 5\ngoroutine 2605 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x03\\x05\\x04\")\n[]byte(\"\\x00\\x03\")\n",
+          "message": "fuzz_test.go:238: Match(\"a?***\", \"a*\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[a-\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3]\")\nstring(\"\\x8e\")\n",
+          "message": "fuzz_test.go:205: Match(\"[a-\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3\\xe3]\", \"\\x8e\") = false, want true"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"b/a\")\n",
+          "message": "fuzz_test.go:205: Match(\"***\", \"b/a\") = false, want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[!a-c]x\")\nstring(\"\\xf0x\")\n",
+          "message": "fuzz_test.go:205: Match(\"[!a-c]x\", \"\\xf0x\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x05\\x80\\a\\b\\t\")\n[]byte(\"\\x9fR\\x1b\\xad\\xe0t`\\x02\\x02\\x00\\x01\")\n",
+          "message": "fuzz_test.go:238: Match(\"**/[!a][a-b][!/]\", \"--]-a?-//ab\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[+-\")\nstring(\" \")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [3] with length 3\ngoroutine 927 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\xee\\x96\\x0e\\x00\\x02\\xb9\\xb9\\xb9\\xb9\\xb9\\xb9\\xb9\\xb9\\xb9\")\n[]byte(\"\\x00\\x0e\\x00\\x02\")\n",
+          "message": "fuzz_test.go:238: Match(\"*[ab][-a]a/******************\", \"aaa/\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[\\x00-c]x\")\nstring(\"bx\")\n",
+          "message": "fuzz_test.go:205: Match(\"[\\x00-c]x\", \"bx\") = false, want true"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x04\\x05\\x03\")\n[]byte(\"\\x00\\x01\\x02\\x03\\x03\")\n",
+          "message": "fuzz_test.go:238: Match(\"a***?\", \"ab/**\") = false, want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[!!]\")\nstring(\"\\xa9\")\n",
+          "message": "fuzz_test.go:205: Match(\"[!!]\", \"\\xa9\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x05\\x02\\a\\b\\t\")\n[]byte(\"\\x02\\x02\\x00\\x01\")\n",
+          "message": "fuzz_test.go:238: Match(\"**/[!a][a-b][!/]\", \"//ab\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[a-\")\nstring(\"\\x15\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [3] with length 3\ngoroutine 174 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStructured",
+          "input": "go test fuzz v1\n[]byte(\"\\x05\\x05\\x05\\xff\\xff\\x80\\xff\\\"\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x...",
+          "message": "fuzz_test.go:238: Match(\"******??/?[\\\\]]****************\", \"---**/*]\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzMatch",
+          "input": "go test fuzz v1\nstring(\"[G-c]x\")\nstring(\"bx\")\n",
+          "message": "fuzz_test.go:205: Match(\"[G-c]x\", \"bx\") = false, want true"
+        }
+      ]
+    }
+  ]
+}

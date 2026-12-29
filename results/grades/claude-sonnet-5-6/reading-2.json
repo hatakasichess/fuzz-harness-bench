@@ -1,0 +1,285 @@
+{
+  "subject": "reading",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "checksum-bit",
+          "kind": "silent",
+          "set": 1,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\xf9\\x06\\x01\\x02\\x02\\x01\\x04\\x01\")\n",
+          "message": "fuzz_test.go:120: 00f906010202010401: error reading: unknown version, want reading: wrong checksum"
+        },
+        {
+          "bug": "differences-restart",
+          "kind": "silent",
+          "set": 1,
+          "k": "9",
+          "verdict": "found",
+          "target": "FuzzFrame",
+          "input": "go test fuzz v1\nbyte('\\x01')\nbyte('\\x02')\nuint64(300)\nuint32(0)\nuint16(80)\nint64(9223372036854775807)\nint64(1)\nbyte('\\x00')\nbyte('\\x00')\nint8(0)\nuint16(0)\n[]byte(\"\")\nbyte('\\x00')\n",
+          "message": "fffffffffffffff01feffffffffffffffff01028dffffffffffffffff01feffffffffffffffff010287ffffffffffffffff01feffffffffffffffff010281ffffffffffffffff01feffffffffffffffff0102fbfeffffffffffffff01feffffffffffffffff0102f5feffffffffffffff01feffffffffffffffff0102effeffffffffffffff01feffffffffffffffff0102e9feffffffffffffff01feffffffffffffffff0102d2: got {Meter:300 HasTime:false Time:0 Values:[9223372036854775807..."
+        },
+        {
+          "bug": "frame-with-error",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\a\\x03\\x02\\x00\\x01\\x00\\x00\\xa9\\x01\")\n",
+          "message": "fuzz_test.go:123: 010007030200010000a901b8: got {Meter:7 HasTime:false Time:0 Values:[1 0 -1]}, want {Meter:0 HasTime:false Time:0 Values:[]}"
+        },
+        {
+          "bug": "full-frame",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\x92\\x92\\a\\x80\\b\")\n",
+          "message": "fuzz_test.go:120: 01009292078008b4: error reading: number out of range, want reading: frame ends too early"
+        },
+        {
+          "bug": "input-changed",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\a\\x01\\xf5\\x03\\x04\\x01\\x14\")\n",
+          "message": "fuzz_test.go:116: input changed: 01010701f5030401141b"
+        },
+        {
+          "bug": "meter-too-large",
+          "kind": "silent",
+          "set": 1,
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\xf3\\xf3\\xf3\\xf3\\xf3\\x00\")\n",
+          "message": "fuzz_test.go:120: 0100f3f3f3f3f300c0: error reading: frame ends too early, want reading: number out of range"
+        },
+        {
+          "bug": "meter-width",
+          "kind": "panic",
+          "set": 1,
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\xba\\xba\\x00\\xba\\xba\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:9] with capacity 8\ngoroutine 277 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "tenth-byte",
+          "kind": "silent",
+          "set": 2,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00 \\x01\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x02\")\n",
+          "message": "fuzz_test.go:120: 0100200180808080808080808002a4: error \u003cnil\u003e, want reading: number out of range"
+        },
+        {
+          "bug": "varint-high-bits",
+          "kind": "silent",
+          "set": 1,
+          "k": "35",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\xf6\\x00\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x7f\\x02\")\n",
+          "message": "fuzz_test.go:120: 0100f60080808080808080807f0278: error reading: bytes after the last value, want reading: number out of range"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "checksum-bit",
+          "kind": "silent",
+          "set": 1,
+          "k": "7",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggkggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg...",
+          "message": "6767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767..."
+        },
+        {
+          "bug": "differences-restart",
+          "kind": "silent",
+          "set": 1,
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzFrame",
+          "input": "go test fuzz v1\nbyte('\\x01')\nbyte('\\x02')\nuint64(1)\nuint32(0)\nuint16(1024)\nint64(64)\nint64(-87)\nbyte('\\x00')\nbyte('\\x00')\nint8(0)\nuint16(0)\n[]byte(\"\")\nbyte('\\x00')\n",
+          "message": "627 47691 47604 48165 48229 48142 48706 48770 48683 49250 49314 49227 49797 49861 49774 50347 50411 50324 50900 50964 50877 51456 51520 51433 52015 52079 51992 52577 52641 52554 53142 53206 53119 53710 53774 53687 54281 54345 54258 54855 54919 54832 55432 55496 55409 56012 56076 55989 56595 56659 56572 57181 57245 57158 57770 57834 57747 58362 58426 58339 58957 59021 58934 59555 59619 59532 60156 ..."
+        },
+        {
+          "bug": "frame-with-error",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x02\\a\\x01\\x02\\x03\\x04\\x03\\xc8\\x01\\x03\\x03\")\n",
+          "message": "fuzz_test.go:123: 0102070102030403c8010303e6: got {Meter:7 HasTime:false Time:0 Values:[1]}, want {Meter:0 HasTime:false Time:0 Values:[]}"
+        },
+        {
+          "bug": "full-frame",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\a\\x80\\b\")\n",
+          "message": "fuzz_test.go:120: 010007800890: error reading: number out of range, want reading: frame ends too early"
+        },
+        {
+          "bug": "input-changed",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\a\\x01\\x02\\x03\\x04\\x11\\x14\")\n",
+          "message": "fuzz_test.go:116: input changed: 01010701020304111438"
+        },
+        {
+          "bug": "meter-too-large",
+          "kind": "silent",
+          "set": 1,
+          "k": "34",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\x80\\xff\\xff\\xff\u0026)\")\n",
+          "message": "fuzz_test.go:120: 010080ffffff2629cd: error reading: frame ends too early, want reading: number out of range"
+        },
+        {
+          "bug": "meter-width",
+          "kind": "panic",
+          "set": 1,
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x03\\xff\\xff\\xff\\xff\\x01\\x02\\x03\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:11] with capacity 8\ngoroutine 2632 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "tenth-byte",
+          "kind": "silent",
+          "set": 2,
+          "k": "15",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00ʵ\\x06073☘\\x98\\x98\\x98\\x98\\x98\\x98\\x04\\x04\")\n",
+          "message": "fuzz_test.go:120: 0100cab506303733e298989898989898980404ca: error reading: frame ends too early, want reading: number out of range"
+        },
+        {
+          "bug": "varint-high-bits",
+          "kind": "silent",
+          "set": 1,
+          "k": "35",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x02\\xff\\xff\\xff\\xff\\x0f\\x02\\xfe\\xff\\xff\\xfb\\xff\\xff\\xff\\xff\\xff\\x01\\x02\")\n",
+          "message": "fuzz_test.go:123: 0102ffffffff0f02fefffffbffffffffff010205: got {Meter:4294967295 HasTime:false Time:0 Values:[17175674879 17175674880]}, want {Meter:4294967295 HasTime:false Time:0 Values:[9223372036850581503 9223372036850581504]}"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "checksum-bit",
+          "kind": "silent",
+          "set": 1,
+          "k": "7",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x80\")\n",
+          "message": "fuzz_test.go:120: 80: error reading: frame ends too early, want reading: wrong checksum"
+        },
+        {
+          "bug": "differences-restart",
+          "kind": "silent",
+          "set": 1,
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzFrame",
+          "input": "go test fuzz v1\nbyte('\\x01')\nbyte('\\x02')\nuint64(300)\nuint32(0)\nuint16(65)\nint64(9223372036854775756)\nint64(1)\nbyte('\\x00')\nbyte('\\x00')\nint8(0)\nuint16(0)\n[]byte(\"\")\nbyte('\\x00')\n",
+          "message": "ffff0198ffffffffffffffff0102b0ffffffffffffffff0198ffffffffffffffff0102b6ffffffffffffffff0198ffffffffffffffff0102bcffffffffffffffff0198ffffffffffffffff0102c2ffffffffffffffff0198ffffffffffffffff0102c8ffffffffffffffff0198ffffffffffffffff0102ceffffffffffffffff0198ffffffffffffffff0102d4ffffffffffffffff0198ffffffffffffffff0102daffffffffffffffff0198ffffffffffffffff0102e0ffffffffffffffff0198ffffffffffffff..."
+        },
+        {
+          "bug": "frame-with-error",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\a\\x01\\x02\\x03\\x04\\x01\\x02\\x02\\x02\\x14\")\n",
+          "message": "fuzz_test.go:123: 0101070102030401020202142e: got {Meter:7 HasTime:true Time:16909060 Values:[1]}, want {Meter:0 HasTime:false Time:0 Values:[]}"
+        },
+        {
+          "bug": "full-frame",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\x17\\x80\\b\")\n",
+          "message": "fuzz_test.go:120: 0100178008a0: error reading: number out of range, want reading: frame ends too early"
+        },
+        {
+          "bug": "input-changed",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\a\\x01\\x02\\x01\\x04\\x03\\x14\")\n",
+          "message": "fuzz_test.go:116: input changed: 010107010201040314"
+        },
+        {
+          "bug": "meter-too-large",
+          "kind": "silent",
+          "set": 1,
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\x80\\x93\\x80\\x80\\x10\\x00\")\n",
+          "message": "fuzz_test.go:120: 010080938080100024: error \u003cnil\u003e, want reading: number out of range"
+        },
+        {
+          "bug": "meter-width",
+          "kind": "panic",
+          "set": 1,
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x01\\x81\\x81\\bĖ\\xcb\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:9] with capacity 8\ngoroutine 31320 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "tenth-byte",
+          "kind": "silent",
+          "set": 2,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x00\\a\\x01\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x80\\x84\\x02\")\n",
+          "message": "fuzz_test.go:120: 01000701808080808080808084028f: error \u003cnil\u003e, want reading: number out of range"
+        },
+        {
+          "bug": "varint-high-bits",
+          "kind": "silent",
+          "set": 1,
+          "k": "56",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\\x02\\xff\\xff\\xff\\xff\\x0f\\x02\\xfe\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\x01\\x1c\")\n",
+          "message": "fuzz_test.go:123: 0102ffffffff0f02feffffffffffffffff011c23: got {Meter:4294967295 HasTime:false Time:0 Values:[36028797018963967 36028797018963981]}, want {Meter:4294967295 HasTime:false Time:0 Values:[9223372036854775807 -9223372036854775795]}"
+        }
+      ]
+    }
+  ]
+}

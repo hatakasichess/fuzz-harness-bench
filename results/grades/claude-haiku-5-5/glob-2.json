@@ -1,0 +1,176 @@
+{
+  "subject": "glob",
+  "score": 33.33333333333333,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 14.285714285714286,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"E/b/c\")\n",
+          "message": "fuzz_test.go:206: Match(\"***\", \"E/b/c\") = false; want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "missed"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 42.857142857142854,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"aN/bc\")\n",
+          "message": "fuzz_test.go:206: Match(\"***\", \"aN/bc\") = false; want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"[*s\\x84\\xe52\\x18m+\\xeb\\xeb\\xeb\\xeb-\")\nstring(\"I\\xb4)^\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [14] with length 14\ngoroutine 4567 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"[Q-\\x80/]\")\nstring(\"k\")\n",
+          "message": "fuzz_test.go:206: Match(\"[Q-\\x80/]\", \"k\") = false; want true"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 42.857142857142854,
+      "bugs": [
+        {
+          "bug": "escaped-range",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "only seeds",
+          "target": "FuzzMatchModel",
+          "message": "fuzz_test.go:206: Match(\"***\", \"a/b/c\") = false; want true"
+        },
+        {
+          "bug": "high-bytes",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "missed"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "missed"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"]+[9-\")\nstring(\"\\x10\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [5] with length 5\ngoroutine 108 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"\")\n",
+          "message": "fuzz_test.go:206: Match(\"***\", \"\") = false; want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "set": 1,
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzMatchModel",
+          "input": "go test fuzz v1\nstring(\"[+-\\xda\\x1bS\\x87e9]\")\nstring(\"\\xaf\")\n",
+          "message": "fuzz_test.go:206: Match(\"[+-\\xda\\x1bS\\x87e9]\", \"\\xaf\") = false; want true"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "subject": "calc",
+  "score": 85.71428571428571,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "set": 1,
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"-9223372037478658508\")\n",
+          "message": "fuzz_test.go:191: Eval(\"-9223372037478658508\") = 9223372036230893108, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "set": 1,
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzTree",
+          "input": "go test fuzz v1\n[]byte(\"\\xaa\\x00\\x00ssss\\x00ssssssss\\x16\\x8dszs\\x00\\x04s\\xff\\xff\\xff\\x00\\x10\\x00\\xfe\\xfe\\xff4\\x18\\x15s\\xff\\x7fz\\x92\\x00\\x01\\nE\")\n",
+          "message": "fuzz_test.go:191: Eval(\"(4294967295/4294967295/ --4294967295-  --\\t-(- -\\t( 4294967295 *4294967295 )))\") = -8589934591, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "overflow-first",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"555555555555555555551n2\")\n",
+          "message": "fuzz_test.go:191: Eval(\"555555555555555555551n2\") = 0, calc: overflow; want 0, calc: syntax error"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "set": 1,
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"-7/-7/2\")\n",
+          "message": "fuzz_test.go:191: Eval(\"-7/-7/2\") = 2, \u003cnil\u003e; want 0, \u003cnil\u003e"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "set": 1,
+          "k": "24",
+          "verdict": "found",
+          "target": "FuzzNest",
+          "input": "go test fuzz v1\nbyte('1')\n[]byte(\"\\r\\v\")\n[]byte(\"\\x01\\x01\")\nstring(\"2+3*4\")\nbyte('\\x00')\nuint16(0)\nstring(\"\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [24] with length 24\ngoroutine 9 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "smallest-divided",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "only seeds",
+          "target": "FuzzText",
+          "message": "fuzz_test.go:191: Eval(\"(-9223372036854775807-1)/-1\") = -9223372036854775808, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "set": 1,
+          "k": ":",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"1:\")\n",
+          "message": "fuzz_test.go:191: Eval(\"1:\") = 1, \u003cnil\u003e; want 0, calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "set": 1,
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"1/0036854775+9223372036854775808\")\n",
+          "message": "fuzz_test.go:191: Eval(\"1/0036854775+9223372036854775808\") = -9223372036854775808, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "set": 1,
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"-172032233*(-96854775807-1)\")\n",
+          "message": "fuzz_test.go:191: Eval(\"-172032233*(-96854775807-1)\") = -1784600714744932352, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "overflow-first",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"1/0+9223372806854775808\")\n",
+          "message": "fuzz_test.go:191: Eval(\"1/0+9223372806854775808\") = 0, calc: overflow; want 0, calc: division by zero"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "set": 1,
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzTree",
+          "input": "go test fuzz v1\n[]byte(\"vvvv\\xa5\\x01\\a\\r\\x01\\n\\n\\x15\\n\\n\\nvvVvv\\x06\\a\\n\\x00\\x1b\\x04\\x03\\x00\")\n",
+          "message": "fuzz_test.go:191: Eval(\"\\t-\\t-\\t1%\\t 4294967295\\t\\t/\\t\\t-\\t-2147483647\\t\") = 1, \u003cnil\u003e; want 0, \u003cnil\u003e"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "set": 1,
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzNest",
+          "input": "go test fuzz v1\nbyte('2')\n[]byte(\"\\x03\")\n[]byte(\"d\")\nstring(\"1\")\nbyte('\\x00')\nuint16(0)\nstring(\"\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [30] with length 30\ngoroutine 49 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "smallest-divided",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "only seeds",
+          "target": "FuzzText",
+          "message": "fuzz_test.go:191: Eval(\"(-9223372036854775807-1)/-1\") = -9223372036854775808, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "set": 1,
+          "k": "#",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"1#\")\n",
+          "message": "fuzz_test.go:191: Eval(\"1#\") = 1, \u003cnil\u003e; want 0, calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 85.71428571428571,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "set": 1,
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"-9223372036857745808\")\n",
+          "message": "fuzz_test.go:191: Eval(\"-9223372036857745808\") = 9223372036851805808, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "set": 1,
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"4294967299*4264967296\")\n",
+          "message": "fuzz_test.go:191: Eval(\"4294967299*4264967296\") = -128849006085098112, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "overflow-first",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"685471/0+9223372036854775808\")\n",
+          "message": "fuzz_test.go:191: Eval(\"685471/0+9223372036854775808\") = 0, calc: overflow; want 0, calc: division by zero"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "set": 1,
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"-23/036859223/0368575808\")\n",
+          "message": "fuzz_test.go:191: Eval(\"-23/036859223/0368575808\") = 0, calc: division by zero; want 0, \u003cnil\u003e"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "set": 1,
+          "k": "42",
+          "verdict": "found",
+          "target": "FuzzNest",
+          "input": "go test fuzz v1\nbyte('1')\n[]byte(\"\\r\\v\")\n[]byte(\"\\x00\\x01\")\nstring(\"3+2*4\")\nbyte('\\x00')\nuint16(0)\nstring(\"\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [42] with length 42\ngoroutine 43 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "smallest-divided",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "only seeds",
+          "target": "FuzzText",
+          "message": "fuzz_test.go:191: Eval(\"(-9223372036854775807-1)/-1\") = -9223372036854775808, \u003cnil\u003e; want 0, calc: overflow"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "set": 1,
+          "k": "=",
+          "verdict": "found",
+          "target": "FuzzText",
+          "input": "go test fuzz v1\nstring(\"1=2*3\")\n",
+          "message": "fuzz_test.go:191: Eval(\"1=2*3\") = 1, \u003cnil\u003e; want 0, calc: syntax error"
+        }
+      ]
+    }
+  ]
+}

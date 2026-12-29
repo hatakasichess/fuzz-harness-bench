@@ -1,0 +1,231 @@
+{
+  "subject": "runpack",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxԓ\\xa3\\xf9\\x8e\\xedyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(78797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797..."
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:3] with capacity 1\ngoroutine 59 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "4096",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x80pb\\xf6\\x18\\x9b$\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\x9a\\...",
+          "message": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a..."
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\xce\")\n",
+          "message": "fuzz_test.go:138: Unpack(ce) err = \u003cnil\u003e, want ErrTruncated"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x1f",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00...",
+          "message": "fuzz_test.go:111: model decode of Pack(0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "16",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x7f\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x80\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\")\n",
+          "message": "fuzz_test.go:148: Unpack result shares memory with its input"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxԓ\\xa3\\xf9\\x8e\\xedyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(406 bytes) gave 420 bytes, limit 410"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxnxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(78797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797..."
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x01\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:3] with capacity 1\ngoroutine 57 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "8192",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x81a\\xf8X\\x88\\\"RFB\\xb5r\\xb5\\x19@kG5\\xd4\\x01\\xdc\\x040\\xa0\\x06\\x80\\xa00V\\xa6\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\xee\\...",
+          "message": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..."
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\xe3\")\n",
+          "message": "fuzz_test.go:138: Unpack(e3) err = \u003cnil\u003e, want ErrTruncated"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x3f",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xd3\\x00\\x00\\x00\\x00\\x00\\x00...",
+          "message": "fuzz_test.go:111: model decode of Pack(0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d30000000000000000000000000000000000000000000000000000000000000000000000000000000000000..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x7f\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8eΎ\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\")\n",
+          "message": "fuzz_test.go:148: Unpack result shares memory with its input"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxcccccxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(400 bytes) gave 412 bytes, limit 404"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyyyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxxxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(78797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879797978797879787978797879787978797879787978797879787978797879787978797879787978797879787978797879787978787879787978797879787978797879787978797879787978797879787978797..."
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00b\\x01b\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:5] with capacity 4\ngoroutine 109 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "8192",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"d\\x00\\x00\\x00ה5RS\\xf4\\x00Oe\\r\\x98\\xf8\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\xf9\\x...",
+          "message": "fuzz_test.go:138: Unpack(64000000d794355253f4004f650d98f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f..."
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "8",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\xff\")\n",
+          "message": "fuzz_test.go:138: Unpack(ff) err = \u003cnil\u003e, want ErrTruncated"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x3f",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00...",
+          "message": "fuzz_test.go:111: model decode of Pack(000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeffffff00000000000000000000000000000000000000000000000000000000000000000..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "8",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x7f\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8eq\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\\x8e\")\n",
+          "message": "fuzz_test.go:148: Unpack result shares memory with its input"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "90",
+          "verdict": "found",
+          "target": "FuzzRoundTrip",
+          "input": "go test fuzz v1\n[]byte(\"xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxsxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\")\n",
+          "message": "fuzz_test.go:111: Pack(400 bytes) gave 405 bytes, limit 404"
+        }
+      ]
+    }
+  ]
+}

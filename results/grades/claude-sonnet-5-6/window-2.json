@@ -1,0 +1,246 @@
+{
+  "subject": "window",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65500)\n[]byte(\"\\x04\\x00(\\x06\\x00\\x00\\x00\\x05\\x01\\x04\\x00F\\x02\\xe0\\x01\\x02\\xdf\\x01\\x03\\t\\x04\\x00\\b\\x00\\x00\\x03\\a\\x03\\x00\\x00\")\n",
+          "message": "fuzz_test.go:130: Read returned 0 packets, want 40"
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65441)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:123: End(65474) = Outside, want Accepted (next 65442)"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(10)\n[]byte(\"\\x00\\x01\\xfb\\x02\\x01\\x00\\x03\\x02\\x00\\x03\\x02\\x00\\x03\\x03\\x00\\x00\\x02\\x01\\x00\\x00\\xfa\\x03\\x02\\x00\\x00\\x00\\x01\")\n",
+          "message": "fuzz_test.go:137: Read[0] = a0a5a0a4a3a7a2a6ada1aca0afa3aea2a9ada8acabafaaaeb5a9b4a8b7abb6aab1b5b0b4b3b7b2b6bdb1bcb0bfb3beb2b9bdb8bcbbbfbabe85b984b887bb86ba81858084838782868d818c808f838e82898d888c8b8f8a8e95899488978b968a91959094939792969d919c909f939e92999d989c9b9f9a9ee599e498e79be69ae1e5e0e4e3e7e2e6ede1ece0efe3eee2e9ede8ecebefeaeef5e9f4e8f7ebf6eaf1f5f0f4f3f7f2f6fdf1fcf0fff3fef2f9fdf8fcfbfffafec5f9..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(32767)\n[]byte(\"\\x05\\x1f\\x01\\x00\\x05\\b\\x04\\x00\\x04\\x00\\x01\\t\\x04\\x00\\x1f\\x06\\x00\\x00\\x01\\x00\\x80\\x83\\x00\\x00\")\n",
+          "message": "fuzz_test.go:137: Read[5] = 08, want"
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "14",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65441)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [14] with length 14\ngoroutine 7 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65535)\n[]byte(\"\\x00\\x1f\\x01\\x004 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x00 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(65504) = 2, want 1 (next 0)"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65441)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(65473) = 0, want 2 (next 65441)"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65492)\n[]byte(\"\\x04\\x00(\\x06\\x00\\x00\\x00\\x05\\x01\\x04\\x00F\\x02\\xe0\\x01\\x02\\xdf\\x01\\x03\\b\\x00\\x03\\x10\\x00\\x04\\x00\\a\\x03\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(1) = 2, want 0 (next 65532)"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(5)\n[]byte(\"\\x00\\x9fR\\x1b\\xad\\xe0t`\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x01\\x05\\x06\\x00\\x00\\x00\\xff\\x01\")\n",
+          "message": "fuzz_test.go:130: Read returned 1 packets, want 4"
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65524)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:123: End(21) = Outside, want Accepted (next 65525)"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(5)\n[]byte(\"\\x00\\x9fR\\x1b\\xad\\xe0t`\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x01\\x05\\x06\\x00\\x00\\x00\\xff\\x01\")\n",
+          "message": "b6bfb7c0b8c1b9c2bac3bbc4bcc5bdc6bec7bfc8c0c9c1cac2cbc3ccc4cdc5cec6cfc7d0c8d1c9d2cad3cbd4ccd5cdd6ced7cfd8d0d9d1dad2dbd3dcd4ddd5ded6dfd7e0d8e1d9e2dae3dbe4dce5dde6dee7dfe8e0e9e1eae2ebe3ece4ede5eee6efe7f0e8f1e9f2eaf3ebf4ecf5edf6eef7eff8f0f9f1faf2fbf3fcf4fdf5fef6fff700f801f902fa03fb04fc05fd06fe07ff080009010a020b030c040d050e060f0710081109120a130b140c150d160e170f181019111a121b131c141d151e161f172018211922..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(0)\n[]byte(\"\\x00\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x00\\x05\\x06\\x01\\x00\\x00\\xff\\x01\")\n",
+          "message": "fuzz_test.go:137: Read[2] = 030004, want 01"
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "14",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65530)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x00\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [14] with length 14\ngoroutine 53 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(5)\n[]byte(\"\\x00\\x9fR\\x1b\\xad\\xe0t`\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x01\\x05\\x06\\x00\\x00\\x00\\xff\\x01\")\n",
+          "message": "fuzz_test.go:109: Data(65511) = 2, want 1 (next 7)"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65530)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x00\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(26) = 0, want 2 (next 65530)"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(5)\n[]byte(\"\\x00\\x9fR\\x1b\\xad\\xe0t`\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x01\\x05\\x06\\x00\\x00\\x00\\xff\\x01\")\n",
+          "message": "fuzz_test.go:109: Data(65511) = 2, want 1 (next 7)"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65500)\n[]byte(\"\\x04\\x00(\\x06\\x00\\x00\\x00\\x05\\x04\\x01\\x04\\x00F\\x02\\xe0\\x01\\x02\\xdf\\x01\\x03\\b\\x00\\x03\\t\\x00\\x04\\x00\\a\\x03\\x00\\x00\")\n",
+          "message": "fuzz_test.go:130: Read returned 0 packets, want 40"
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65524)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:123: End(21) = Outside, want Accepted (next 65525)"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(16)\n[]byte(\"\\x00\\x01\\x01\\x03\\x01\\x00\\x03\\x02\\x00\\x03\\x02\\x00\\x03\\x03\\x00\\x00\\x02\\x01\\x00\\x00\\xfa\\x03\\x02\\x00\\x00\\x00\\x01\")\n",
+          "message": "fuzz_test.go:137: Read[0] = a1a5a1a4a0a7a3a6a2a1ada0aca3afa2aeada9aca8afabaeaaa9b5a8b4abb7aab6b5b1b4b0b7b3b6b2b1bdb0bcb3bfb2bebdb9bcb8bfbbbebab985b884bb87ba868581848087838682818d808c838f828e8d898c888f8b8e8a899588948b978a969591949097939692919d909c939f929e9d999c989f9b9e9a99e598e49be79ae6e5e1e4e0e7e3e6e2e1ede0ece3efe2eeede9ece8efebeeeae9f5e8f4ebf7eaf6f5f1f4f0f7f3f6f2f1fdf0fcf3fff2fefdf9fcf8fffbfefaf9..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(32675)\n[]byte(\"\\x05\\x1f\\x01\\x00\\x05\\b\\x04\\x00\\x04\\x00\\x01\\t\\x04\\x00\\x1f\\x06\\x00\\x00\\x01\\x00\\x80\\a\\x00\\x00\")\n",
+          "message": "fuzz_test.go:137: Read[5] = 08, want"
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "6",
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(0)\n[]byte(\"\\x00\\x02\\x01\\x00\\x04\\x02\\x00\\x02\\x03\\x00\\x00\\x04\\x00\\x0e\\x05\\x06\\x00\\x00\\x00\\xff\\x01\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [6] with length 6\ngoroutine 53 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(16)\n[]byte(\"\\x00\\x01\\x01\\x03\\x01\\x00\\x03\\x02\\x00\\x03\\x02\\x00\\x00\\x00\\x02\\x01\\x00\\x00\\xfa\\x00\\xfa\\x03\\x02\\x00\\x00\\x00\\x01\")\n",
+          "message": "fuzz_test.go:109: Data(65522) = 2, want 1 (next 18)"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65524)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(20) = 0, want 2 (next 65524)"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzReceiver",
+          "input": "go test fuzz v1\nuint16(65524)\n[]byte(\"\\x00\\x1f\\x01\\x00 \\x01\\x05\\x1f\\x01\\x06\\x00\\x00\\x00\\x00\\x02\\x03 \\x00\\x03 \\x00\\x05\\x1e\\x02\\x06\\x00\\x00\")\n",
+          "message": "fuzz_test.go:109: Data(19) = 2, want 0 (next 65524)"
+        }
+      ]
+    }
+  ]
+}

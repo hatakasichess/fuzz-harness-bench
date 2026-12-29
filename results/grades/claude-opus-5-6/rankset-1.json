@@ -1,0 +1,225 @@
+{
+  "subject": "rankset",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [26] with length 26\ngoroutine 22 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00ssssssssssssssssss\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:159: Remove(-1324763115) = false, want true"
+        },
+        {
+          "bug": "large-differences",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [138013679 138016679 138019679 138022679 138025679 138028679 138031679 138034679 138037679 138040679 138043679 138046679 138049679 138052679 138055679 138058679 138061679 138064679], want [137965679 137968679 137971679 137974679 137977679 137980679 137983679 137986679 137989679 137992679 137995679 137998679 138001679 138004679 138007679 138010679 ..."
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "set": 1,
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [137965679 137968679 137971679 137974679 137977679 137980679 137983679 137986679 137989679 137992679 137995679 137998679 138001679 138004679 138007679 138010679 138013679 138016679 138019679 138022679 138025679 138028679 138031679 138034679 138037645 138037646 138037647 138037655 138037656 138037657 138037658 138037661 138037662 138037667 13803766..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [137965679 137968679 137971679 137974679 137977679 137980679 137983679 137986679 137989679 137992679 137995679 137998679 138001679 138004679 138007679 138010679 138013679 138016679 138019679 138022679 138025679 138028679 138031679 138034679 138037645 138037646 138037647 138037655 138037656 138037657 138037658 138037661 138037662 138037667 13803766..."
+        },
+        {
+          "bug": "shared-range",
+          "kind": "silent",
+          "set": 2,
+          "k": "6",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:198: At(0) = -1615000658, want 0"
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "set": 1,
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\")\n",
+          "message": "fuzz_test.go:182: Rank(-929971866) = 34, want 33"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00bbbbbb\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [24] with length 24\ngoroutine 50 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1f[\\x89[ '\\xc4\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:159: Remove(528691583) = false, want true"
+        },
+        {
+          "bug": "large-differences",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00bbbbbb\\x00\\x00\")\n",
+          "message": "fuzz_test.go:182: Rank(-2147483648) = 18, want 0"
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\xff\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\xff\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [-122 -118 -114 -110 -106 -102 -98 -94 -90 -86 -82 -78 -76 -74 -72 -70 -68 -66 -64 -62 -60 -58 -56 -54 -50 -48 -46 -44 -42 -38 -34 -32 -30 -29 -28 -26 -25 -24 -22 -18 -16 -14 -12 -10 -7 -6 -5 -4 -2 -1 0 1 2 6 8 10 12 13 14 15 16 18 19 20 21 22 23 24], want [-122 -118 -114 -110 -106 -102 -98 -94 -90 -86 -82 -78 -76 -74 -72 -70 -68 -66 -64 -62 -60 -..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00bbbbbb\\x00\\x00\")\n",
+          "message": "fuzz_test.go:198: At(18) = 59000, want 63000"
+        },
+        {
+          "bug": "shared-range",
+          "kind": "silent",
+          "set": 2,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\xff\\xff\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:306: a result of Range changed later: [2147483495 2147483511 2147483513 2147483527 2147483529 2147483531 2147483543 2147483553 2147483585 2147483591 2147483593 2147483595 2147483621 2147483633 2147483639 2147483645 0], want [2147483489 2147483495 2147483511 2147483513 2147483527 2147483529 2147483531 2147483543 2147483553 2147483585 2147483591 2147483593 2147483595 2147483621 21474836..."
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "set": 1,
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1f[\\x89[ '\\xc4\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [25] with length 25\ngoroutine 53 [running]:\nruntime/debug.Stack()"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfd\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [32] with length 32\ngoroutine 45 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\xeb\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\x00\\xfd\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:159: Remove(1647789355) = false, want true"
+        },
+        {
+          "bug": "large-differences",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfd\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:182: Rank(-492608242) = 63, want 32"
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x19\\xee\\xff\\xff\\xff\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [2147483341 2147483344 2147483356 2147483362 2147483371 2147483374 2147483377 2147483389 2147483392 2147483398 2147483401 2147483413 2147483419 2147483422 2147483425 2147483443 2147483447 2147483449 2147483451 2147483452 2147483454 2147483455 2147483458 2147483459 2147483464 2147483467 2147483468 2147483471 2147483472 2147483473 2147483474 2147483..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00d\")\n",
+          "message": "fuzz_test.go:209: Range(-2147483648, 2147483647) = [-461361210 -461361208 -461361200 -461361196 -461361194 -461361192 -461361184 -461361178 -461361174 -461361172 -461361168 -461361160 -461361148 -461361144 -461361142 -461361140 -461361138 -461361136 -461361132 -461361128 -461361124 -461361138 -461361136 -461361132 -461361128 -461361124 -461361118 -461361084 -461361078 -461361076 -461361074 -461361..."
+        },
+        {
+          "bug": "shared-range",
+          "kind": "silent",
+          "set": 2,
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:209: Range(-1719326769, 2147483647) = [-1594038089 -1052106897 960526354 779402176 -654758006 -50662409 -535731176 961831772 1825209155 2142579752 388116443 775357844 1626492370], want [-1719326768 -1719323768 -1719315768 -1719311768 -1719308768 -1719299768 -1719295768 -1719273768 -1719271768 -1719256768 -1719251768 -1719250768 -1719236768 -1719230768 -1719228768 -1719222768 -17192137..."
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "set": 1,
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzSmall",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\xff\\xff\\x7f\\xff\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:182: Rank(-1387319938) = 31, want 26"
+        }
+      ]
+    }
+  ]
+}

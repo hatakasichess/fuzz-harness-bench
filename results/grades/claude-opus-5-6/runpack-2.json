@@ -1,0 +1,231 @@
+{
+  "subject": "runpack",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "fuzz_test.go:237: Pack(len 254, a241e07f1ebd5cfb9a39d87716b554f39231d06f0ead4ceb8a29c86706a544e38221c05ffe9d3cdb7a19b857f69534d37211b04fee8d2ccb6a09a847) = 80a241e07f1ebd5cfb9a39d87716b554f39231d06f0ead4ceb8a29c86706a544e38221c05ffe9d3cdb7a19b857f69534d37211b04fee8d2ccb6a09a8: not a packed form of the input"
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:12] with capacity 11\ngoroutine 28 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "4096",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x7f\")\n",
+          "message": "fuzz_test.go:241: Unpack(Pack(len 4097, 01f8efe6ddd4cbc2b9b0a79e958c837a71685f564d443b322920170e05fcf3eae1d8cfc6bdb4aba29990877e756c635a51483f362d241b120900f7ee)) = len 4096, 01f8efe6ddd4cbc2b9b0a79e958c837a71685f564d443b322920170e05fcf3eae1d8cfc6bdb4aba29990877e756c635a51483f362d241b120900f7ee, \u003cnil\u003e"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "fuzz_test.go:216: Unpack of truncated data (len 1, e5) = 0 bytes, \u003cnil\u003e"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x1f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "fuzz_test.go:237: Pack(len 157, 010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101) = 9f019801: not a packed form of the input"
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "16",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "fuzz_test.go:284: Unpack: the result shares memory with the argument (len 129, 7ff0090eb87fd26572f7200ad95566dfa38cba0a279fd5601316dc03a23da0f9e1d13eab9afe5bb8c1281c77dd31b0ca4cf935dc029b0b38bda4533e)"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\u003e\")\n",
+          "message": "fuzz_test.go:234: Pack(len 254, a241e07f1ebd5cfb9a39d87716b554f39231d06f0ead4ceb8a29c86706a544e38221c05ffe9d3cdb7a19b857f69534d37211b04fee8d2ccb6a09a847) has 263 bytes, limit 256"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x1f[\\x89[ '\\xc4\")\n",
+          "message": "fuzz_test.go:237: Pack(len 390, 00972ec55cf38a21b84fe67d14ab42d970079e35cc63fa9128bf56ed841bb249e0770ea53cd36a01982fc65df48b22b950e77e15ac43da71089f36cd) = 8000972ec55cf38a21b84fe67d14ab42d970079e35cc63fa9128bf56ed841bb249e0770ea53cd36a01982fc65df48b22b950e77e15ac43da71089f36: not a packed form of the input"
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x9fR\\x1b\\xad\\xe0t`\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:6] with capacity 5\ngoroutine 22 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "8192",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x032222\\x8c222\\xfcm'\\xad\\x1c\")\n",
+          "message": "fuzz_test.go:241: Unpack(Pack(len 16381, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff)) = len 8320, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, \u003cnil\u003e"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x9fR\\x1b\\xad\\xe0t`\")\n",
+          "message": "fuzz_test.go:216: Unpack of truncated data (len 1, dd) = 0 bytes, \u003cnil\u003e"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x3f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x1f[\\x89[ '\\xc4\")\n",
+          "message": "fuzz_test.go:237: Pack(len 125, a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7) = baa7: not a packed form of the input"
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x9fR\\x1b\\xad\\xe0t`\")\n",
+          "message": "fuzz_test.go:284: Unpack: the result shares memory with the argument (len 6, 0460ae8d8414)"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x1f[\\x89[ '\\xc4\")\n",
+          "message": "fuzz_test.go:234: Pack(len 390, 00972ec55cf38a21b84fe67d14ab42d970079e35cc63fa9128bf56ed841bb249e0770ea53cd36a01982fc65df48b22b950e77e15ac43da71089f36cd) has 403 bytes, limit 394"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-limit",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\xfb\\xb4\")\n",
+          "message": "fuzz_test.go:237: Pack(len 132, 00b26416c87a2cde9042f4a6580abc6e20d28436e89a4cfeb06214c6782adc8e40f2a45608ba6c1ed08234e6984afcae6012c47628da8c3ef0a25406) = 8000b26416c87a2cde9042f4a6580abc6e20d28436e89a4cfeb06214c6782adc8e40f2a45608ba6c1ed08234e6984afcae6012c47628da8c3ef0a254: not a packed form of the input"
+        },
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "set": 1,
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\f\\x94\\x80\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:6] with capacity 5\ngoroutine 32 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "long-result",
+          "kind": "silent",
+          "set": 2,
+          "k": "8192",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x90d\")\n",
+          "message": "fuzz_test.go:241: Unpack(Pack(len 16385, 2893fe69d43faa1580eb56c12c97026dd843ae1984ef5ac5309b0671dc47b21d88f35ec9349f0a75e04bb6218cf762cd38a30e79e44fba2590fb66d1)) = len 8192, 2893fe69d43faa1580eb56c12c97026dd843ae1984ef5ac5309b0671dc47b21d88f35ec9349f0a75e04bb6218cf762cd38a30e79e44fba2590fb66d1, \u003cnil\u003e"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "set": 1,
+          "k": "8",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\xfb\\xb4\")\n",
+          "message": "fuzz_test.go:216: Unpack of truncated data (len 1, 9f) = 0 bytes, \u003cnil\u003e"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "set": 1,
+          "k": "0x3f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x95\\x12ה\\x1eRE\\xf4\\x00Oe\\r\\x98\\xf8Q\\x89\\xb4\\xc85\\x8dx7\\xc0\\x929mac\\xe1\\xa3\")\n",
+          "message": "fuzz_test.go:237: Pack(len 125, 575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757) = ba57: not a packed form of the input"
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "set": 1,
+          "k": "8",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x95\\x12ה\\x1eRE\\xf4\\x00Oe\\r\\x98\\xf8Q\\x89\\xb4\\xc85\\x8dx7\\xc0\\x929mac\\xe1\\xa3\")\n",
+          "message": "fuzz_test.go:284: Unpack: the result shares memory with the argument (len 65, 3f6127cdfa5ddca571c35ffbae2a4dbc99b80cff3ac0c19e07a59a7c225f0c49a078ad0c771b70eb548973fe7d9614d76e5973bacfe0970cd78d041c)"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "set": 1,
+          "k": "90",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x95\\x12ה\\x1eRE\\xf4\\x00Oe\\r\\x98\\x18Q\\x89\\xb4\\xc85\\x8dx7\\xc0\\x929mac\\xe1\\xa3\")\n",
+          "message": "fuzz_test.go:234: Pack(len 125, 29c86706a544e38221c05ffe9d3cdb7a19b857f69534d37211b04fee8d2ccb6a09a847e68524c36201a03fde7d1cbb5af99837d67514b352f1902fce) has 127 bytes, limit 126"
+        }
+      ]
+    }
+  ]
+}

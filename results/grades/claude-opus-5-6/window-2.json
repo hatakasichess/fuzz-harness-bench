@@ -1,0 +1,246 @@
+{
+  "subject": "window",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\\x9fw\\xba\" \"ǐ\" \"\\\\}:\\xb0\\xdf\" \"{\\xcbqe4\" \"\\xfc\" \" #\\xf0\" \"ru7\\xca飻\\x7f\" \"\\xb0Ж*\\x17ML\\xf6\" \"\\x1f@\" \"\\xbd\" \"\\xb5\\xad\" \"\\xc2\\x02\\xfc#\\v\" \"볌\" \"\\xa4\\x12\\xc38\\x8e\" \"\\x16\\xb1S1N\\x9d\" \"\\xbb\\x91J\\x1f\\x88\\x9f5\\x9f\\xbc\" \"\\xbc\\xccY|\\xe3\\xf7T\\x0e\\xbd\\xcdZ\" \"\\xdb\\x1f\\xf2e\\xbb\\xa8\\x19\\xd5\" \"\\xe428\\t\\xa0\\xefb\\xde\\xe539\\n\\xa1\\xf0c\\xdf\\xe64:\\v\\xa2\\xf1d\\xe0\\xe75;\\f\\xa3\\xf2e\\xe1\\xe86..."
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzEnd",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:239: End(11) with Next 65515 = 2, want 0"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\\x9fw\\xba\" \"ǐ\" \"\" \"\\\\}:\\xb0\\xdf\" \"{\\xcbqe4\" \"\\xfc\" \"\" \" #\\xf0\" \"ru7\\xca飻\\x7f\" \"\\xb0Ж*\\x17ML\\xf6\" \"\\x1f@\" \"\\xbd\" \"\\xb5\\xad\" \"\\xc2\\x02\\xfc#\\v\" \"볌\" \"\\xa4\\x12\\xc38\\x8e\" \"\\x16\\xb1S1N\\x9d\" \"\\xbb\\x91J\\x1f\\x88\\x9f5\\x9f\\xbc\" \"\\xbc\\xccY|\\xe3\\xf7T\\x0e\\xbd\\xcdZ\" \"\\xdb\\x1f\\xf2e\\xbb\\xa8\\x19\\xd5\" \"\\xa7+?\u003eG\\x8b\\xa2J\\xa6\\x9f亯\\xb2\\xe61\\v\\xa6Ʌ\\xae\\xbd\\xe10\\n\\xa1Ȅ\\xa9\\xbc\\xe03\\x15..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\\x9fw\\xba\" \"ǐ\" \"\" \"\\\\}:\\xb0\\xdf\" \"{\\xcbqe4\" \"\\xfc\" \"\" \" #\\xf0\" \"ru7\\xca飻\\x7f\" \"\\xb0Ж*\\x17ML\\xf6\" \"\\x1f@\" \"\\xbd\" \"\\xb5\\xad\" \"\\xc2\\x02\\xfc#\\v\" \"볌\" \"\\xa4\\x12\\xc38\\x8e\" \"\\x16\\xb1S1N\\x9d\" \"\\xbb\\x91J\\x1f\\x88\\x9f5\\x9f\\xbc\" \"\\xbc\\xccY|\\xe3\\xf7T\\x0e\\xbd\\xcdZ\" \"\\xdb\\x1f\\xf2e\\xbb\\xa8\\x19\\xd5\" \"\\x18!\\\"7\\xabk\" \"\\x02\\x8e\\x9a\\x9b\\xe2.\\a\\xef\\x03\"], want [\"\\x9fw\\xba\" \"ǐ\" \"\" \"\\\\}:\\..."
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "14",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [14] with length 14\ngoroutine 32 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(64) with Next 96 = 2, want 1"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(123) with Next 91 = 0, want 2"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(1) with Next 65517 = 2, want 0"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "a\\x19\\U000fbc66 \\xc2b\\x1a\\xf4\\xbc\\xb2\\xa7!\\xc3c\\x1b\\xf5\\xbd\\xb3\\xa8\\\"\\xc4d\\x1c\\xf6\\xbe\\xb4\\xa9#\\xc5e\\x1d\\xf7\\xbf\\xb5\\xaa$\\xc6f\\x1e\\xf8\\xc0\\xb6\\xab%\\xc7g\\x1f\\xf9\\xc1\\xb7\\xac\u0026\\xc8h \\xfa¸\\xad'\\xc9i!\\xfbù\\xae(\\xcaj\\\"\\xfcĺ\\xaf)\\xcbk#\\xfdŻ\\xb0*\\xccl$\\xfeƼ\\xb1+\\xcdm%\\xffǽ\\xb2,\\xcen\u0026\\x00Ⱦ\\xb3-\\xcfo'\\x01ɿ\\xb4.\\xd0p(\\x02\\xca\\xc0\\xb5/\\xd1q)\\x03\\xcb\\xc1\\xb60\\xd2r*\\x04\\xcc·1\\xd3s+\\x05\\xcdø2\\xd4t,\\x06..."
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzEnd",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfa\\xfa\\xfa\\xf6\\xff\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:239: End(52950) with Next 52918 = 2, want 0"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "5\\xbf\\x19\\xf9\\xb1K\\x13\\t\\x04\\xbe\\x18\\xf8\\xb0J\\x12\\b\\a\\xb9\\x1b\\xfb\\xb3U\\x1d\\v\\x06\\xb8\\x1a\\xfa\\xb2T\\x1c\\n\\x01\\xbbeŽW\\x1f\\x15\\x00\\xbadļV\\x1e\\x14\\x03\\x85gǿQ\\x19\\x17\\x02\\x84fƾP\\x18\\x16\\r\\x87a\\xc1\\xb9S\\x1b\\x11\\f\\x86`\\xc0\\xb8R\\x1a\\x10\\x0f\\x81cû]e\\x13\\x0e\\x80bº\\\\d\\x12\\t\\x83mͅ_g\\x1d\\b\\x82l̄^f\\x1c\\v\\x8doχYa\\x1f\\n\\x8cnΆX`\\x1e\\x15\\x8fiɁ[c\\x19\\x14\\x8ehȀZb\\x18\\x17\\x89k˃\\xa5m\\x1b\\x16\\x88jʂ\\xa4l\\x1a..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\\xf07\\x8c\" \"|\\x1a\" \"\\xe0\\xf6\\x84\\xceل'\\x00\\xe1\\xf7\" \"\" \"eH\\xadx'\\x00+\" \"'\" \"Sv_\\xb7(\" \"\" \"\\xd8\\xcb\\xce\" \"\u003e\\f\\xe8\\xaa\\x15rO\\x93?\\r\" \"\\xfe{\" \"\\xaf\\xee\\xbb\\x05\\xf0\\r\\xb3\\x87\\xb0\" \"A\\xdeG\\xc7#tQ\\x87B\"], want [\"\\xf07\\x8c\" \"|\\x1a\" \"\\xe0\\xf6\\x84\\xceل'\\x00\\xe1\\xf7\" \"\" \"\" \"'\" \"Sv_\\xb7(\" \"\" \"\\xd8\\xcb\\xce\" \"\u003e\\f\\xe8\\xaa\\x15rO\\x93?\\r\" \"\\xfe{\" \"\\xaf\\xee\\xbb\\x05\\xf0\\r\\xb3\\x87\\xb0\" \"A..."
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "14",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [14] with length 14\ngoroutine 27 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(77) with Next 109 = 2, want 1"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(141) with Next 109 = 0, want 2"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\xff\\xff\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(65520) with Next 4 = 2, want 1"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "empty-packet",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\\xe6m\\xf2\\x9enOn\" \"\\xb7\" \"\\f\\xb9\\x1e\\xe4$\\\\*\\xa7\\r\\xba\" \"\\x8a/\\xf9\\xd8\" \"m7\\xab\" \"\\xb67\" \"sܴ\\x96\\f\\xdc\\x1d\\xcf\" \"\\x7f\"], want [\"\\xe6m\\xf2\\x9enOn\" \"\\xb7\" \"\" \"\\f\\xb9\\x1e\\xe4$\\\\*\\xa7\\r\\xba\" \"\\x8a/\\xf9\\xd8\" \"m7\\xab\" \"\\xb67\" \"sܴ\\x96\\f\\xdc\\x1d\\xcf\" \"\\x7f\"]"
+        },
+        {
+          "bug": "end-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzEnd",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:239: End(47587) with Next 47555 = 2, want 0"
+        },
+        {
+          "bug": "kept-slice",
+          "kind": "silent",
+          "set": 1,
+          "k": "12",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "xbf\\xa1\\xdec\\x00X\\x02=\\xc0\\xa2\\xdfd\\x01Y\\x03\u003e\\xc1\\xa3\\xe0e\\x02Z\\x04?¤\\xe1f\\x03[\\x05@å\\xe2g\\x04\\\\\\x06AĦ\\xe3h\\x05]\\aBŧ\\xe4i\\x06^\\bCƨ\\xe5j\\a_\\tDǩ\\xe6k\\b`\\nEȪ\\xe7l\\ta\\vFɫ\\xe8m\\nb\\fGʬ\\xe9n\\vc\\rH˭\\xeao\\fd\\x0eI̮\\xebp\\re\\x0fJͯ\\xecq\\x0ef\\x10Kΰ\\xedr\\x0fg\\x11Lϱ\\xees\\x10h\\x12Mв\\xeft\\x11i\\x13Nѳ\\xf0u\\x12j\\x14OҴ\\xf1v\\x13k\\x15Pӵ\\xf2w\\x14l\\x16QԶ\\xf3x\\x15m\\x17Rշ\\xf4y\\x16n\\x18Sָ\\xf5z\\x17o\\x19T\\u..."
+        },
+        {
+          "bug": "last-content-wins",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:292: Read = [\"\" \"ڶ\" \"\\vu7\\xa8\\x1a\\xe3P\\xed\\fv8\\xa9\\x1b\\xe4Q\\xee\\rw9\\xaa\\x1c\\xe5R\\xef\\x0ex:\\xab\\x1d\\xe6S\\xf0\\x0fy;\\xac\\x1e\\xe7T\\xf1\\x10z\u003c\\xad\\x1f\\xe8U\\xf2\\x11{=\\xae \\xe9V\\xf3\\x12|\u003e\\xaf!\\xeaW\\xf4\\x13}?\\xb0\\\"\\xebX\\xf5\\x14~@\\xb1#\\xecY\\xf6\\x15\\x7fA\\xb2$\\xedZ\\xf7\\x16\\x80B\\xb3%\\xee[\\xf8\\x17\\x81C\\xb4\u0026\\xef\\\\\\xf9\\x18\\x82D\\xb5'\\xf0]\\xfa\\x19\\x83E\\xb6(\\xf1^\\xfb\\x1a\\x84F\\xb7)\\xf2_\\xfc\\x1b\\x85G\\xb8..."
+        },
+        {
+          "bug": "many-gaps",
+          "kind": "panic",
+          "set": 1,
+          "k": "6",
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [6] with length 6\ngoroutine 42 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "old-edge",
+          "kind": "silent",
+          "set": 2,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(47548) with Next 47580 = 2, want 1"
+        },
+        {
+          "bug": "window-edge",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:245: Data(47600) with Next 47568 = 0, want 2"
+        },
+        {
+          "bug": "wraparound",
+          "kind": "silent",
+          "set": 1,
+          "verdict": "found",
+          "target": "FuzzStream",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\")\n",
+          "message": "fuzz_test.go:245: Data(8) with Next 65516 = 2, want 0"
+        }
+      ]
+    }
+  ]
+}
