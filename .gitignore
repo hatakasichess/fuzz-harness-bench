@@ -5,3 +5,5 @@
 *.test
 .env
 .env.*
+# Failing inputs that go test -fuzz writes
+testdata/fuzz/
