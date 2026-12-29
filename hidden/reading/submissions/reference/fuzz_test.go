@@ -141,12 +141,15 @@ func second(body []byte) (fr reading.Frame, err error) {
 func FuzzBytes(f *testing.F) {
 	for _, flags := range []byte{0, 1, 2, 3} {
 		frame := build(1<<30, flags, 5, []int64{1, -300, 1 << 40})
-		f.Add(frame[:len(frame)-1])
-		f.Add(frame[:9])
+		f.Add(frame[:len(frame)-1], false)
+		f.Add(frame[:9], false)
 	}
-	f.Add([]byte{1, 0, 0xff, 0xff, 0xff, 0xff, 0x1f, 0})
-	f.Add([]byte{1, 0, 7, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1})
-	f.Fuzz(func(t *testing.T, body []byte) {
+	f.Add([]byte{1, 0, 0xfe, 0x0f, 0}, true)
+	f.Add([]byte{1, 0, 7, 1, 0xfe, 0xfe, 0xff, 1}, true)
+	f.Fuzz(func(t *testing.T, body []byte, long bool) {
+		if long { // 0xfe stands for four bytes of a long varint
+			body = bytes.ReplaceAll(body, []byte{0xfe}, []byte{0xff, 0xff, 0xff, 0xff})
+		}
 		want, wantErr := second(body)
 		data := seal(body)
 		before := bytes.Clone(data)

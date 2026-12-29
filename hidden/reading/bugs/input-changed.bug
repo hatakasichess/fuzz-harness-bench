@@ -1,9 +1,9 @@
 kind: silent
 set: 2
-summary: The checksum is compared by changing the last byte of the input.
+summary: The flag for the time is deleted in the input after the time was read.
 needs: compare the input before and after the call
 --- old
-	if sum != data[end] {
+		d.off += 4
 --- new
-	data[end] -= sum
-	if data[end] != 0 {
+		d.off += 4
+		d.buf[1] &^= flagTime
