@@ -65,28 +65,29 @@ func Run(ctx context.Context, job Job) (Files, error) {
 		if cause := context.Cause(ctx); cause != nil {
 			err = cause
 		}
-		return nil, fmt.Errorf("container: %w: %s", err, strings.TrimSpace(problems.String()))
+		return nil, fmt.Errorf("container: %w: %s", err, strings.TrimSpace(problems.kept.String()))
 	}
 	if out.full {
 		return nil, fmt.Errorf("container: more than %d bytes of output", job.Limit)
 	}
-	return unpack(out.Bytes())
+	return unpack(out.kept.Bytes())
 }
 
 // limited keeps the first max bytes and drops the rest, because a program that
-// cannot write any more would hang.
+// cannot write any more would hang. The buffer is not embedded: its ReadFrom
+// would be used instead of Write, without the limit.
 type limited struct {
-	bytes.Buffer
+	kept bytes.Buffer
 	max  int64
 	full bool
 }
 
 func (l *limited) Write(p []byte) (int, error) {
-	if room := l.max - int64(l.Len()); int64(len(p)) > room {
+	if room := l.max - int64(l.kept.Len()); int64(len(p)) > room {
 		l.full = true
-		l.Buffer.Write(p[:room])
+		l.kept.Write(p[:room])
 	} else {
-		l.Buffer.Write(p)
+		l.kept.Write(p)
 	}
 	return len(p), nil
 }
