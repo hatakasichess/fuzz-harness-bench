@@ -1,0 +1,10 @@
+kind: silent
+summary: Everything after the character $K is ignored instead of refused.
+needs: check that a text which is not an expression is refused
+values of $K: # ; , = : !
+--- old
+	for i < len(expr) {
+		c := expr[i]
+--- new
+	for i < len(expr) && expr[i] != '$K' {
+		c := expr[i]

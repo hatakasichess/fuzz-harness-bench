@@ -1,0 +1,8 @@
+kind: panic
+summary: At(Len()) is out of range if the set has $K blocks or more.
+needs: ask for positions around the end of a large set
+values of $K: 2 3
+--- old
+	if i < 0 || i >= s.size {
+--- new
+	if i < 0 || i > s.size || i == s.size && len(s.blocks) < $K {

@@ -1,0 +1,11 @@
+kind: silent
+summary: The numbers are compared without the jump from 65535 to 0.
+needs: a stream that crosses 65535
+--- old
+	d := int(number - r.next)
+	if d >= Size {
+		if int(r.next-number) <= Size {
+--- new
+	d := int(number) - int(r.next)
+	if d < 0 || d >= Size {
+		if d < 0 && d >= -Size {

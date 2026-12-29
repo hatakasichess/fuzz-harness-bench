@@ -1,0 +1,8 @@
+kind: silent
+summary: Pack ends a block of copied bytes after $K bytes, so the packed form is longer than promised.
+needs: check the promised size, a round trip is not enough
+values of $K: 30 45 60 90
+--- old
+	maxCopy = 128
+--- new
+	maxCopy = $K

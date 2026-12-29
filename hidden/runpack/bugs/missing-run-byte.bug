@@ -1,0 +1,13 @@
+kind: silent
+summary: A run of more than $K bytes without its byte is ignored instead of refused.
+needs: check that incomplete data is refused
+values of $K: 8 20 40 70
+--- old
+		if i == len(src) {
+			return nil, ErrTruncated
+--- new
+		if i == len(src) {
+			if n > $K {
+				return out, nil
+			}
+			return nil, ErrTruncated

@@ -1,0 +1,8 @@
+kind: silent
+summary: The operator $K after another operator of the same level is calculated first.
+needs: compare with a second calculation
+values of $K: / %
+--- old
+level(waiting[len(waiting)-1]) >= level(c)
+--- new
+(level(waiting[len(waiting)-1]) > level(c) || level(waiting[len(waiting)-1]) == level(c) && c != '$K')

@@ -1,0 +1,10 @@
+kind: silent
+summary: A repeated packet that still waits replaces the content that arrived first.
+needs: repeat a packet with other content
+--- old
+	if r.full[slot] {
+
+--- new
+	if r.full[slot] {
+		r.slots[slot] = append([]byte{}, payload...)
+

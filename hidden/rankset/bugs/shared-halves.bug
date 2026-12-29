@@ -1,0 +1,7 @@
+kind: silent
+summary: After a split, the left block grows into the right one.
+needs: compare with a simple set, with many numbers in a mixed order
+--- old
+block[:mid:mid]
+--- new
+block[:mid]

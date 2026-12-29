@@ -1,0 +1,13 @@
+kind: silent
+summary: Numbers that are too large are only noticed if they have more than $K digits.
+needs: numbers just above the largest int64
+values of $K: 19 20
+--- old
+	for ; i < len(expr) &&
+--- new
+	start := i
+	for ; i < len(expr) &&
+--- old
+if s.value > (math.MaxInt64-digit)/10 {
+--- new
+if i-start >= $K {

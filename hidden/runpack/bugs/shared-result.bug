@@ -1,0 +1,11 @@
+kind: silent
+summary: The result of Unpack shares memory with the input if the input has more than $K bytes and is one block.
+needs: change the input after the call
+values of $K: 4 8 16
+--- old
+		return append(make([]byte, 0, len(src)-1), src[1:]...), nil
+--- new
+		if len(src) > $K {
+			return src[1:], nil
+		}
+		return append(make([]byte, 0, len(src)-1), src[1:]...), nil

@@ -1,0 +1,11 @@
+kind: silent
+summary: A packet of $K bytes or more is kept without a copy.
+needs: use the same buffer again after the call
+values of $K: 2 4 8 12
+--- old
+	r.slots[slot] = append([]byte{}, payload...)
+--- new
+	r.slots[slot] = payload
+	if len(payload) < $K {
+		r.slots[slot] = append([]byte{}, payload...)
+	}

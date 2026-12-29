@@ -1,0 +1,8 @@
+kind: silent
+summary: Meter numbers from 2^32 to 2^$K-1 are cut to 32 bits instead of refused.
+needs: check that a wrong frame is refused
+values of $K: 33 34 36 38 40
+--- old
+meter > 1<<32-1
+--- new
+meter > 1<<$K-1

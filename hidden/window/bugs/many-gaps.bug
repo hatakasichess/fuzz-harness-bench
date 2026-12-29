@@ -1,0 +1,8 @@
+kind: panic
+summary: Missing has room for only $K numbers.
+needs: ask for the missing numbers when there are many
+values of $K: 6 10 14 20
+--- old
+var gaps [Size]uint16
+--- new
+var gaps [$K]uint16

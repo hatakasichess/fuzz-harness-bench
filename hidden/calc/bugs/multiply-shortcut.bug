@@ -1,0 +1,8 @@
+kind: silent
+summary: The shortcut without an overflow check is used for factors up to 2^$K.
+needs: compare with exact numbers, or check the result by division
+values of $K: 33 34 35 36 37 38
+--- old
+const small = 1 << 31
+--- new
+const small = 1 << $K

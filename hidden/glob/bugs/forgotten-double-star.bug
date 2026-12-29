@@ -1,0 +1,10 @@
+kind: silent
+summary: After a single star, the double star before it cannot take more bytes.
+needs: compare patterns that have both kinds of stars with a simple matcher
+--- old
+				starToken, starName = t, n
+
+--- new
+				starToken, starName = t, n
+				deepToken = -1
+

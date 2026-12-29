@@ -1,0 +1,9 @@
+kind: silent
+summary: A set that starts with ! matches /.
+needs: compare names with / with a simple matcher
+--- old
+	members['/'] = false
+--- new
+	if !negated {
+		members['/'] = false
+	}

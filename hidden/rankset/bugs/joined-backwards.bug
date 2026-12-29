@@ -1,0 +1,7 @@
+kind: silent
+summary: When the last block is joined with the one before it, the numbers come out in the wrong order.
+needs: remove numbers from the end of a large set and compare with a simple set
+--- old
+slices.Concat(s.blocks[left], s.blocks[left+1])
+--- new
+slices.Concat(s.blocks[b], s.blocks[2*left+1-b])

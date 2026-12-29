@@ -1,0 +1,7 @@
+kind: silent
+summary: The number right after the window is accepted and takes the place of the next packet.
+needs: try numbers around the edge of the window
+--- old
+	if d >= Size {
+--- new
+	if d > Size {

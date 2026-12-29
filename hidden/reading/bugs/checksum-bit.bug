@@ -1,0 +1,8 @@
+kind: silent
+summary: Bit $K of the checksum is not compared.
+needs: check that a damaged frame is refused
+values of $K: 0 1 2 3 4 5 6 7
+--- old
+if sum != data[end] {
+--- new
+if (sum^data[end])&^(1<<$K) != 0 {

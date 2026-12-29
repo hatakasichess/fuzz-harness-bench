@@ -1,0 +1,8 @@
+kind: panic
+summary: The check for the time assumes that the meter number has at most $K bytes.
+needs: a frame that ends inside the time, with a correct checksum
+values of $K: 1 2
+--- old
+		if len(d.buf)-d.off < 4 {
+--- new
+		if len(d.buf) < 6+$K {

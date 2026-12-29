@@ -1,0 +1,8 @@
+kind: silent
+summary: The running sum of differences starts again after every $K values.
+needs: compare the values of a long frame with those that went into it
+values of $K: 9 14 20 27 33
+--- old
+flags&flagDifferences != 0 && i > 0
+--- new
+flags&flagDifferences != 0 && i%$K > 0

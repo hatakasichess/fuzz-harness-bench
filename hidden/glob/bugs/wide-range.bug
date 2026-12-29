@@ -1,0 +1,8 @@
+kind: silent
+summary: A range in a set covers at most $K bytes.
+needs: compare with a simple matcher that uses wide ranges
+values of $K: 12 16 20 25
+--- old
+c <= int(hi); c++
+--- new
+c <= int(hi) && c < int(lo)+$K; c++

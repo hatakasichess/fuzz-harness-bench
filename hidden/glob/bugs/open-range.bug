@@ -1,0 +1,7 @@
+kind: panic
+summary: A pattern that ends after the - of a range is read past its end.
+needs: patterns that are not valid
+--- old
+if i+1 < len(pattern) && pattern[i] == '-'
+--- new
+if i < len(pattern) && pattern[i] == '-'

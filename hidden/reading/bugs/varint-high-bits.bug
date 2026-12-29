@@ -1,0 +1,10 @@
+kind: silent
+summary: The bits of a varint from bit $K on are lost.
+needs: compare the values with those that went into the frame
+values of $K: 35 42 49 56
+--- old
+		x |= uint64(c&0x7f) << shift
+--- new
+		if shift < $K {
+			x |= uint64(c&0x7f) << shift
+		}
