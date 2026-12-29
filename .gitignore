@@ -1,0 +1,7 @@
+# Build output and local model runs
+/bin/
+/work/
+*.exe
+*.test
+.env
+.env.*
