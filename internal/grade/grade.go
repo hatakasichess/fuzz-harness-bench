@@ -133,7 +133,7 @@ func (g *Grader) round(ctx context.Context, s *subject.Subject, source string, t
 	if err != nil {
 		return Run{}, err
 	}
-	j := &judge{Grader: g, targets: targets, versions: versions, programs: programs, seed: seed}
+	j := &judge{Grader: g, targets: targets, versions: versions, programs: programs, seed: seed, budget: g.Executions}
 	run := Run{Seed: seed, Bugs: make([]BugResult, len(s.Bugs))}
 	err = parallel(len(versions), func(i int) error {
 		if versions[i].Bug == nil {
@@ -174,6 +174,7 @@ type judge struct {
 	versions []subject.Version
 	programs [][]byte
 	seed     uint64
+	budget   int // executions for one version
 
 	mu     sync.Mutex
 	alarms []FalseAlarm
@@ -181,7 +182,7 @@ type judge struct {
 }
 
 func (j *judge) fuzz(ctx context.Context, version int, target string) (outcome, error) {
-	o, err := j.Grader.fuzz(ctx, j.programs[version], target, max(1, j.Executions/len(j.targets)), j.seed)
+	o, err := j.Grader.fuzz(ctx, j.programs[version], target, max(1, j.budget/len(j.targets)), j.seed)
 	if o.cut {
 		j.mu.Lock()
 		j.cut++
@@ -202,7 +203,7 @@ func (j *judge) correct(ctx context.Context, version int) error {
 		defer j.mu.Unlock()
 		j.alarms = append(j.alarms, FalseAlarm{
 			Version: j.versions[version].Name, Target: j.targets[i],
-			Seed: o.seedsFail, Input: text(o.input), Message: o.message,
+			Seed: o.seedsFail, Input: text(o.input), Message: message(o.log),
 		})
 		return nil
 	})
@@ -229,7 +230,7 @@ func (j *judge) bug(ctx context.Context, version int) (BugResult, error) {
 		if verdict == Missed || best.Verdict != Missed && verdict != Found {
 			continue
 		}
-		best.Verdict, best.Target, best.Message = verdict, target, o.message
+		best.Verdict, best.Target, best.Message = verdict, target, message(o.log)
 		best.Input = text(o.input)
 		if verdict == Found {
 			break

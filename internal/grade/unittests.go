@@ -49,7 +49,7 @@ func (g *Grader) UnitTests(ctx context.Context, s *subject.Subject) (problems []
 	}
 	input := sandbox.Files{}
 	for name, source := range sources {
-		input[path.Join(name, "go.mod")] = []byte(goMod)
+		input[path.Join(name, "go.mod")] = []byte(GoMod)
 		input[path.Join(name, s.Name, s.Name+".go")] = []byte(source)
 		input[path.Join(name, s.Name, s.Name+"_test.go")] = []byte(s.UnitTests)
 	}

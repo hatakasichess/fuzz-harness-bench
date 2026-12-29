@@ -17,7 +17,8 @@ import (
 //go:embed build.sh
 var buildScript string
 
-const goMod = "module bench\n\ngo 1.27\n"
+// GoMod is the go.mod file around the package and the harness.
+const GoMod = "module bench\n\ngo 1.27\n"
 
 // CompileError means that the submission does not compile.
 type CompileError struct{ Output string }
@@ -41,7 +42,7 @@ func (g *Grader) build(ctx context.Context, pkg, harness string, versions []subj
 	}
 	for i, v := range versions {
 		dir := fmt.Sprintf("%02d", i)
-		input[path.Join(dir, "go.mod")] = []byte(goMod)
+		input[path.Join(dir, "go.mod")] = []byte(GoMod)
 		input[path.Join(dir, pkg, pkg+".go")] = []byte(v.Source)
 		input[path.Join(dir, "harness", "fuzz_test.go")] = []byte(harness)
 	}

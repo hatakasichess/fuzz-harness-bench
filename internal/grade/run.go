@@ -23,7 +23,7 @@ type outcome struct {
 	fuzzFail  bool   // the fuzzer stopped with a failure
 	cut       bool   // the time was over before the executions were
 	input     []byte // the failing input, or nil
-	message   string
+	log       string // the end of the output
 }
 
 const inputName = "input"
@@ -72,7 +72,7 @@ func (g *Grader) run(ctx context.Context, program []byte, target string, input [
 	if err != nil {
 		return outcome{}, err
 	}
-	o := outcome{seedsFail: testCode != 0, message: message(string(out["test.log"]))}
+	o := outcome{seedsFail: testCode != 0, log: string(out["test.log"])}
 	if executions == 0 {
 		return o, nil
 	}
@@ -83,7 +83,7 @@ func (g *Grader) run(ctx context.Context, program []byte, target string, input [
 	o.cut = fuzzCode == killed
 	o.fuzzFail = fuzzCode != 0 && !o.cut
 	if o.fuzzFail {
-		o.message = message(string(out["fuzz.log"]))
+		o.log = string(out["fuzz.log"])
 		o.input = out["input"]
 	}
 	return o, nil
