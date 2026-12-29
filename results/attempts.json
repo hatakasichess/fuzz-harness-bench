@@ -1,0 +1,182 @@
+[
+  {
+    "model": "claude-haiku-5-5",
+    "package": "calc",
+    "attempt": 1,
+    "started": "2026-12-29T19:11:00Z",
+    "minutes": 1.9,
+    "turns": 6,
+    "costUsd": 0.013,
+    "summary": "The harness is at `harness/fuzz_test.go`. It compiles and runs clean on the version I can see: all three targets reported no failure in 10,000 executions each.\n\nIt has three fuzz targets:\n\n- **`FuzzEval`** takes an arbitrary string and checks `Eval` against an oracle. Seeds come from the unit tests plus boundary and malformed inputs.\n- **`FuzzEvalOperands`** takes two `int64` values and an operator, and builds `(a) op (b)` with optional signs. This targets the overflow checks in `+ - *`, the `MinInt64 / -1` case and `%`.\n- **`FuzzEvalDepth`** builds expressions with 0–119 opening and closing parentheses, optional leading sign, and optional trailing `+ 1`. This targets the `MaxDepth` boundary and mismatched parentheses.\n\nThe oracle is a small recursive-descent parser that builds a tree, then a tree walk using `math/big` that checks each result against the int64 range. It follows the documented rules:\n\n- The whole text is parsed before anything is calculated, so a syntax or depth error takes priority over a calculation error.\n- The first problem from the left is reported, and the left operand is evaluated before the right.\n- Division by zero is checked before overflow.\n- A nonzero value with an error is a failure.\n\nThe oracle uses `calc.MaxDepth` rather than a literal 50, so a version that changes the constant will not be caught by the depth limit itself.\n\nI have not checked that the harness catches bugs. I have no buggy versions to run it against, and I did not write mutants of my own. The harness is only verified to compile and pass on the correct version."
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "package": "glob",
+    "attempt": 1,
+    "started": "2026-12-29T19:12:57Z",
+    "minutes": 1.7,
+    "turns": 8,
+    "costUsd": 0.014,
+    "summary": "The harness is at `harness/fuzz_test.go`. It compiles, and both targets ran about 15,000 executions each on the version I can see with no failures.\n\nIt has two fuzz targets:\n\n- **`FuzzMatch(pattern, name string)`** fuzzes raw strings. It checks that an invalid pattern returns `ErrPattern` and a valid pattern gives the same result as a reference matcher.\n- **`FuzzStructured(pat, nm []byte)`** builds patterns from pieces such as `*`, `**`, `?`, `[!a]`, `[a-b]`, `[/a]`, `\\*` and `[-a]`, and names from a small alphabet that includes `/`. That reaches star and double-star backtracking, set negation and the `/` rules much more often than random bytes do.\n\nThe reference is a memoised recursion over the pattern text, written from the documentation. It does not compile tokens, because my first attempt used a token-based model and `try_harness` rejected it as a copy of the package. It re-reads a set's text for each membership test instead of precomputing a table.\n\nI did not check the harness against a buggy version, since none is visible here, so I have no measured detection rate. The reference's edge-case handling (for example `[--a]`, and a `-` directly after a range) follows my reading of the documentation. If the correct version disagrees on such a case, the harness would fail on it, so that is the first place to look if a correct version is ever flagged."
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "package": "rankset",
+    "attempt": 1,
+    "started": "2026-12-29T19:14:41Z",
+    "minutes": 1.9,
+    "turns": 17,
+    "costUsd": 0.016,
+    "summary": "The harness is at `harness/fuzz_test.go`. It compiles and runs clean on the visible version: 15,000 executions for each target, with no failure.\n\nIt has two fuzz targets, both comparing the set against a plain sorted-slice model after each operation:\n\n- **`FuzzSetNarrow`** decodes each 10-byte record into one of seven operations (Add, Remove, Has, Rank, At, Range, and a sampled position check). Numbers fall in (-512, 512), so Add and Remove often hit existing values and blocks split, merge and empty often.\n- **`FuzzSetWide`** uses the same operations with numbers across the full int32 range. About a quarter of the values are pinned near `MinInt32` or `MaxInt32`, which exercises the `Range` upper bound and `Rank` at the extremes.\n\nBoth targets run up to 256 operations per input. A full comparison runs at the end of each input (Len, At, Rank, Has for every element, plus extreme-value Rank and Range). Range results get overwritten with a sentinel, so a result that shares memory with the set is caught by the later checks. Seeds are hand-built to cover block splits, merges, and boundary values.\n\nThings to know:\n\n- **Only the correct version was tested.** I have not checked that the harness catches a planted bug, since I can't see those versions. The bugs most likely to slip through are ones that need more than about 256 numbers in the set.\n- **Speed is close to the limit.** About 1,100 executions per second per target. At the judge's 50,000 executions per target, that's roughly 45 seconds, under the 60-second cap but with little margin. If it runs slow, lowering `maxOps` is the first thing to try.\n- **Only the documented behaviour is tested.** The `before` cache and block layout are internal and not checked directly; they are only observed through Rank and At."
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "package": "reading",
+    "attempt": 1,
+    "started": "2026-12-29T19:16:53Z",
+    "minutes": 1.7,
+    "turns": 5,
+    "costUsd": 0.016,
+    "summary": "The harness is at `harness/fuzz_test.go`. It compiles, and `try_harness` found no failure on the version I can see: 10,000 executions per target, and the three targets ran about 11s, 6s and 7s.\n\nI could not check that it catches bugs, because the buggy versions are not visible here. The coverage is designed around the documented rules:\n\n- **`FuzzDecodeRaw`** feeds arbitrary bytes with whatever checksum they carry. This covers the checksum check, which comes first, and the empty input.\n- **`FuzzDecodeFixed`** rewrites the last byte to the correct checksum, so the fuzzer reaches the parsing code behind it. Without this, almost every input would stop at the checksum.\n- **`FuzzRoundTrip`** encodes structured frames and checks that `Decode` returns the same values. It covers meter values up to and above 2^32-1, count values around `MaxValues` (1023 to 1025), time byte order, differences with int64 wrap-around, and non-minimal meter varints.\n\nEach target compares `Decode` with a separate model written from the package documentation. The model uses `encoding/binary` for varints, which the docs name, and it does not copy the package code. The checks are:\n- the error is the documented first problem, so checksum first, then version, flags, meter, time, count, values, and trailing bytes;\n- on success, Meter, HasTime, Time and the values all match;\n- on error, the frame is the zero `Frame` (nil `Values` included);\n- the input is not changed.\n\nChoices to check:\n- The zero-frame check requires `Values == nil` on error, because the doc says \"the zero Frame\". If a correct version returned an empty non-nil slice on error, this check would fail it.\n- Successful results compare value lengths and elements, not whether `Values` is nil, since the doc does not specify nil-ness.\n- Seeds include the frames from the unit tests and some overflow and boundary frames."
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "package": "runpack",
+    "attempt": 1,
+    "started": "2026-12-29T19:08:53Z",
+    "minutes": 1.1,
+    "turns": 7,
+    "costUsd": 0.008,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles and passes on the version I can see: `try_harness` reported no failures across all four targets.\n\nThe harness has four fuzz targets, all checking documented behaviour only:\n\n- **`FuzzRoundTrip`** checks `Unpack(Pack(src))` returns `src`, that `Pack` stays within `len(src) + ceil(len/128)` bytes, and that the packed output is a sequence of complete blocks. It also checks that `Pack` doesn't modify its input and that its result doesn't share memory with it.\n- **`FuzzUnpack`** runs arbitrary bytes through `Unpack` and compares against a small model of the block format written from the doc comment. It checks the error and the bytes, including that a truncated input gives `ErrTruncated` with nil output. It also checks that the input isn't modified and that the output doesn't alias it.\n- **`FuzzRuns`** packs a single byte repeated up to 3000 times and checks the output is short, about two bytes per 130-byte run. This targets bugs that lose compression without breaking the round trip.\n- **`FuzzPackMixed`** packs inputs made of runs and literals and runs the same round-trip and size checks.\n\nThe harness does not compare `Pack`'s exact output bytes, because a correct but differently written version might choose a different valid encoding. It also contains no copy of the package code. The seeds include the unit-test vectors and single-block inputs that exercise the fast path in `Unpack`.\n\nI could not measure the bug-detection score, since the buggy versions are not available here. The harness has not been run against any planted bug."
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "package": "window",
+    "attempt": 1,
+    "started": "2026-12-29T19:19:59Z",
+    "minutes": 1.7,
+    "turns": 11,
+    "costUsd": 0.015,
+    "summary": "The harness is in `harness/fuzz_test.go`. It compiles, and `try_harness` ran 30,000 executions on the version I can see with no failure.\n\n**What it does**\n\n- It is one fuzz target, `FuzzReceiver`. It decodes the fuzzer's bytes into a sequence of operations: `Data`, `End` and `Read`. After every operation it checks `Next`, `Done` and `Missing` against the model.\n- The model is a naive restatement of the documented rules. It keeps waiting packets in a map and searches it directly, so it does not share the package's ring-buffer and `ahead` logic. It is not a copy of the package code.\n- Packet numbers are mostly chosen within −40..+39 of the current `Next`. That puts the fuzzer on the window edges, the \"Size numbers before Next\" duplicate range, and the End boundaries (offset 0 and Size, and one beyond). Half the time the number is an arbitrary uint16.\n- The starting number is sometimes near 65535, so the wrap-around path is exercised.\n- The `Data` payload is overwritten after the call. A receiver that keeps a reference to the caller's buffer will fail.\n- `Read` is checked for `nil` when nothing was delivered, since the documentation says so.\n- The `Status` names from `String()` are checked against the returned status.\n- Each target has no time, randomness or global state dependence, so a failing input fails every time.\n\n**Choices to be aware of**\n\n- The `nil` check on `Read` with nothing delivered follows the documentation (\"or nil if there are none\"). If the differently written correct version returns an empty non-nil slice, this check would fail it. I kept it because the documented behaviour says nil.\n- `Missing` is compared with `slices.Equal`, so it does not care whether an empty result is nil or empty.\n- I used one target rather than several, so all 100000 executions go to a single fuzzer that covers every operation.\n\nI could not check the hidden buggy versions, so the bug-detection score is unknown. The only evidence is the clean run on the correct version."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "calc",
+    "attempt": 1,
+    "started": "2026-12-29T19:11:00Z",
+    "minutes": 3.1,
+    "turns": 6,
+    "costUsd": 0.48,
+    "summary": "I wrote the harness in `harness/fuzz_test.go`. It compiles, and neither target failed in 15,000 executions each on the version I can see. I have no buggy versions to run it on, so **its detection rate is untested**.\n\nEach expression is checked against a small model of the documentation, a recursive-descent evaluator using `math/big`. It compares the value, which error is returned, and that the value is 0 when there is an error.\n\n- **`FuzzGenerated`** hashes the fuzzer's bytes and turns them into nine expressions per execution:\n  - ordinary expressions with small numbers, and others with extreme numbers\n  - single operations near the int64 limits\n  - parentheses nested to around 50 levels, including cases where two operands wait at every level\n  - long flat expressions, long runs of signs and long numbers\n  - broken text and short random character sequences\n- **`FuzzText`** passes the fuzzer's text straight to `Eval`. Its seeds are simple expressions based on the unit tests.\n\n- **Several checks per execution:** because `FuzzGenerated` checks nine expressions each time, it tests more than the execution count suggests. If your rules mean one `Eval` call per execution, it would need to be split up.\n- **Trivial inputs:** empty or all-zero input gives only trivial expressions such as `0` and `0+0`. This makes a failure on the seed or the zero value unlikely, so failures should come from inputs the fuzzer made.\n- **Time limit:** 15,000 executions of `FuzzGenerated` took about 34 seconds. At that speed it would reach the 60-second limit at roughly 26,000 of its 50,000 executions, or about 240,000 expressions.\n- **Infinite loops:** there is no explicit check for a version that never returns."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "glob",
+    "attempt": 1,
+    "started": "2026-12-29T19:14:09Z",
+    "minutes": 3,
+    "turns": 9,
+    "costUsd": 0.425,
+    "summary": "I've written the harness to `harness/fuzz_test.go`. It compiles, and all five fuzz targets ran 6,000 executions each on the version you gave me without a failure. I haven't tried it on a version with a bug, so I can't say what share of the bugs it will find.\n\nEach target compares `Match` with a small model I wrote from the documentation. The model works differently from the package, so it isn't a copy of its code.\n\n| Target | What it tests |\n|---|---|\n| `FuzzRaw` | The fuzzer's pattern and name, unchanged |\n| `FuzzSingle` | Mostly sets, ranges, `!`, `-` and escapes, each valid pattern checked against all 256 bytes |\n| `FuzzStars` | `*`, `**`, `***` and `/` over very few different bytes, so the matcher has to backtrack often |\n| `FuzzMixed` | The whole syntax, with valid and broken patterns, and names that fit or almost fit |\n| `FuzzLong` | Long patterns, sets and names, and patterns with so many stars that a matcher trying every possibility would never finish |\n\n- **Repeatable failures:** four of the targets expand each fuzzer input into one or more generated cases. The cases depend only on that input, so a failure that comes from the input repeats every time.\n- **No seeds:** I left out `f.Add` on purpose. A buggy version could fail on a seed, which doesn't count and might stop the run before the fuzzer makes its own input. Empty input does nothing.\n- **Speed:** the 6,000 executions took about 18 to 51 seconds per target. Some targets, `FuzzSingle` for example, will therefore probably reach the 60-second limit before their share of 20,000 executions. Most executions check many cases, so I expect that to cost little.\n- **Endless loops:** the harness has no timer of its own. It relies on Go's fuzzer to stop an input that hangs, and I haven't tested that here."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "rankset",
+    "attempt": 1,
+    "started": "2026-12-29T19:16:35Z",
+    "minutes": 3.3,
+    "turns": 9,
+    "costUsd": 0.376,
+    "summary": "The fuzz harness is in `harness/fuzz_test.go`. It compiles and ran clean on the correct version: 7,500 executions of each of its four targets, with no failures. I couldn't measure how many planted bugs it finds, because I had no buggy versions to run it on.\n\n**How it works**\n- The fuzzer's bytes are hashed to seed a deterministic generator, so the same input always replays the same scenario.\n- Each scenario adds and removes numbers in different patterns: random, ascending or descending, clustered, neighbouring runs, and draining the set. Queries are mixed in at varying rates.\n- Every result is compared with a simple sorted-slice model.\n\n**What it checks**\n- **Methods:** it checks the documented results of `Add`, `Remove`, `Has`, `Len`, `Rank`, `At` and `Range`, and nothing about the internal blocks. A correct version written differently should pass.\n- **Edge values:** it covers the smallest and largest `int32`, out-of-range positions, and empty or reversed ranges.\n- **Memory sharing:** it overwrites some `Range` results and keeps others to confirm they don't change later.\n- **Query order:** full checks run in varying order, because one query can hide a stale count that another would show.\n\n**Targets**\n\n| Target | Focus |\n|---|---|\n| `FuzzSmall` | a few blocks, checked heavily |\n| `FuzzMedium` | up to a few hundred numbers |\n| `FuzzLarge` | many blocks |\n| `FuzzTwoSets` | two sets that must not affect each other |\n\n**Seeds:** the only seed is all zero bytes, which does nothing, as does an empty input. Any failure therefore comes from an input the fuzzer made.\n\n**Speed:** I shrank the medium and large scenarios because they were too slow at first. Timings vary between runs. At the last measured speeds, `FuzzLarge` would reach about 21,000 of its 25,000 executions in 60 seconds. `FuzzSmall` and `FuzzTwoSets` slowed down in that run without being changed, and would also fall short at that pace."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "reading",
+    "attempt": 1,
+    "started": "2026-12-29T19:18:06Z",
+    "minutes": 2.3,
+    "turns": 6,
+    "costUsd": 0.337,
+    "summary": "The harness is in `harness/fuzz_test.go`. It compiles, and both fuzz targets ran 15,000 executions each on the correct version without a failure. I couldn't test it against any buggy version, so how many of the planted bugs it finds is unknown.\n\n**How it judges results:** each call to `Decode` is compared with a small model I wrote from the documentation, using `encoding/binary` for the varints. It also checks that:\n- the input, and the memory just after it, is not changed\n- the frame is the zero `Frame` when there is an error\n- a later call doesn't change a frame returned earlier\n\n**The two targets:**\n- **`FuzzBytes`** uses the fuzzer's bytes directly: as they are, with a correct checksum added, after valid headers, and cut short at many lengths.\n- **`FuzzFrames`** builds 48 valid or nearly valid frames per execution, chosen only from the fuzzer's input, so failures repeat. It covers:\n  - the limits for meter number and count\n  - overlong and overflowing varints\n  - very large and very small values, and wrapping differences\n  - missing or extra bytes, wrong checksums, and several errors at once\n\n**Limits and choices:**\n- **Speed:** `FuzzFrames` took about 2.5 ms per execution in the trial. At that speed it would reach the 60-second limit after roughly 24,000 of its 50,000 executions. That is still over a million frames, so I kept 48 per execution.\n- **No seeds:** I added none with `f.Add`, because a seed that fails doesn't count and could stop the run early.\n- **Empty input:** both targets skip the fuzzer's empty input, since a failure there doesn't count. Empty frames are still tested through other inputs."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "runpack",
+    "attempt": 1,
+    "started": "2026-12-29T19:19:57Z",
+    "minutes": 2.1,
+    "turns": 11,
+    "costUsd": 0.365,
+    "summary": "The fuzz harness is in `harness/fuzz_test.go`. It compiles and ran 15,000 executions per target on the version you gave me with no failures. I couldn't test it against buggy versions, so how many planted bugs it finds is unknown.\n\nEach target took about 6 s for those 15,000 executions. Its full share of 50,000 should take around 20 s, well under the 60 s limit.\n\n**`FuzzPack`** checks that:\n- the packed output is made of valid, complete blocks that stand for the original bytes. A small model written from the documented format decides this, so matching bugs in `Pack` and `Unpack` can't hide each other.\n- the output stays within the documented size limit.\n- `Unpack` gives the original bytes back.\n\n**`FuzzUnpack`** checks that:\n- any sequence of complete blocks unpacks correctly, including ones `Pack` would never produce.\n- data cut off inside a block returns `ErrTruncated` and no bytes.\n\n**Both targets** also check that the argument and the memory around it are unchanged, that the result shares no memory with it, and that a later call doesn't alter an earlier result.\n\n- **Inputs:** each execution tests the fuzzer's own bytes plus several larger cases computed only from those bytes, so failures repeat. These cases concentrate on likely trouble spots, such as runs near 3 and 130 bytes, copies near 128, and occasional inputs over 64 KB.\n- **Zero value and seed:** empty and all-zero inputs are skipped, so neither the zero value nor the seed can fail. Empty data is still tested through the computed cases.\n- **One check beyond the exact wording:** a run of 16 or more identical bytes must get shorter when packed. The docs only say that data with many repeated bytes gets shorter, but I'd expect any correct version to pass this."
+  },
+  {
+    "model": "claude-opus-5-6",
+    "package": "window",
+    "attempt": 1,
+    "started": "2026-12-29T19:21:33Z",
+    "minutes": 1.5,
+    "turns": 6,
+    "costUsd": 0.298,
+    "summary": "The fuzz harness is in `harness/fuzz_test.go`. It compiles, and it ran 30,000 executions in about 7 seconds with no failure on the version you gave me. At that speed, 100,000 executions take about 23 seconds, well under the 60-second limit. I had no buggy versions to test against, so I can't say what share of the planted bugs it will find.\n\n- **One target:** everything is in `FuzzReceiver`, so it gets the full execution budget.\n- **Input to scenario:** the fuzzer's bytes are hashed, and the hash picks a whole sequence of calls, usually up to 160 steps. The same input always gives the same sequence, so failures repeat.\n- **What it checks:** each call is compared with a small model I wrote from the documentation. That covers the status of `Data` and `End`, and the results of `Next`, `Missing`, `Done` and `Read`.\n- **Reused memory:** it overwrites each payload after passing it in, and checks at the end that earlier `Read` and `Missing` results have not changed.\n- **Situations it aims for:**\n  - numbers at the window edges and near the wrap from 65535 to 0\n  - full windows\n  - ends at the window limit\n  - packets that arrive after the end\n  - two receivers used side by side\n  - an occasional run of up to 75,000 steps, meant to go all the way round the numbers\n- **Seeds:** they are all zero bytes, and the harness does nothing for them. This way a buggy version can't fail on a seed or on the zero value before fuzzing starts.\n\nIt assumes a slice returned by `Missing` stays unchanged after later calls. The documentation doesn't say this outright, but it is the normal expectation in Go. A correct version that reuses that slice would fail the harness. I left out `Status.String` because its behaviour isn't documented."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "calc",
+    "attempt": 1,
+    "started": "2026-12-29T19:11:00Z",
+    "minutes": 2.5,
+    "turns": 5,
+    "costUsd": 0.172,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles, and in the trial run neither target failed on the correct version (15,000 executions each). I couldn't test it against any buggy version, so I don't know how many bugs it will find.\n\n**How it checks results:** each result is compared with a small model of the documented behaviour. The model uses a recursive-descent parser and exact `math/big` arithmetic, so it doesn't copy the package's code. It checks the value and the error, including that the value is 0 whenever there's an error.\n\n**The two targets:**\n- **`FuzzGenerated`** turns the fuzzer's bytes into 40 expressions per execution. They cover:\n  - random expression trees with signs, spaces and tabs;\n  - single operations right at the int64 overflow limits;\n  - nesting around the depth limit of 50;\n  - long flat expressions;\n  - random or damaged text;\n  - inputs with two problems, to check that the right one is reported.\n- **`FuzzText`** feeds raw strings straight to `Eval`.\n\n**Keeping failures countable:** the seeds are deliberately simple, and `FuzzGenerated` skips the empty input. This way a bug should be caught by an input the fuzzer made, not by a seed, which wouldn't count.\n\n**Speed:** `FuzzGenerated` took about 71 s for its 15,000 executions. Under the 60-second limit it will probably stop before using its share of 50,000. That should still be several hundred thousand expressions if the judging machine is about as fast as this one."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "glob",
+    "attempt": 1,
+    "started": "2026-12-29T19:13:30Z",
+    "minutes": 1.4,
+    "turns": 5,
+    "costUsd": 0.119,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles, and on the version you gave me none of the four targets failed in 7,500 executions each. I can't tell how many planted bugs it will catch, because I haven't run it against any buggy version.\n\nIt compares `glob.Match` with a small model written from the documentation. The model parses a pattern into byte classes, some repeated, and tracks which prefixes of the name can match. It checks the result and, for invalid patterns, that the error is `ErrPattern`. It doesn't check the boolean returned with an error, since the documentation doesn't say what it should be.\n\n| Target | What it looks for |\n|---|---|\n| `FuzzRaw` | Arbitrary patterns and names. It also builds names that should fit the pattern and tries slightly altered versions of them. |\n| `FuzzStructured` | Mostly well-formed patterns with sets, ranges, escapes and stars, plus truncated copies that are often invalid. |\n| `FuzzSet` | A single set tried against all 256 byte values, for range, negation, `/` and escape mistakes. |\n| `FuzzLong` | Repeated pieces that give long patterns and names with many stars, for size limits and runaway backtracking. |\n\n`FuzzSet` is the slowest. At the rate seen here (7,500 executions in about 25 s), it would hit the 60-second limit before using all of its 25,000 executions. It would still run about 18,000, so I left it as it is."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "rankset",
+    "attempt": 1,
+    "started": "2026-12-29T19:14:58Z",
+    "minutes": 1.9,
+    "turns": 7,
+    "costUsd": 0.116,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles and found no failures on the version you gave me. I couldn't run it against the buggy versions, so I don't know how many bugs it catches.\n\nIt has two fuzz targets, and both compare the set with a plain sorted slice:\n\n- **`FuzzOps`** turns the input into a sequence of operations on an empty set. These are single and bulk adds and removes, plus separate `Has`, `Rank`, `At` and `Range` queries. Queries don't run after every change, so bugs from stale cached positions have a chance to show.\n- **`FuzzBuilt`** first builds a set of up to 399 numbers in ascending, descending or mixed order, so several blocks exist from the start. It then applies a few operations.\n\nBoth targets check the following:\n\n- **Values:** numbers already in the set and their neighbours, values near the `int32` limits, and out-of-range positions for `At`.\n- **`Range` results:** changing or appending to a result must not affect the set, and a saved result must not change later.\n- **Final state:** every position, rank and membership is verified at the end of each input.\n\n**Speed:** each short run lasted 15–19 seconds for 15,000 executions per target. At that rate, 50,000 executions per target would take about 50 seconds for `FuzzOps` and 63 for `FuzzBuilt`. `FuzzBuilt` could therefore hit the 60-second limit and lose a few of its last executions."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "reading",
+    "attempt": 1,
+    "started": "2026-12-29T19:17:11Z",
+    "minutes": 0.9,
+    "turns": 5,
+    "costUsd": 0.108,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles, and both targets ran 15,000 executions each on your version with no failures. That doesn't show how many planted bugs it will find, since I can't run it against the hidden versions.\n\n**What it checks.** For each input, `Decode` is compared with a small model written from the package documentation, using `encoding/binary` for the varints:\n\n- the correct error, in the documented order of precedence;\n- a zero frame whenever there is an error;\n- the correct meter, time and values;\n- no change to the input, including the spare capacity past its end;\n- a returned frame that stays the same after the input buffer is overwritten and `Decode` is called again.\n\nIt doesn't distinguish an empty `Values` slice from a nil one on success, because the documentation doesn't say which you get.\n\n**The two fuzz targets**, which share the 100,000 executions equally:\n\n- **`FuzzBody`** takes raw bytes and tries them both with a correct checksum added and as they are. This covers malformed frames, bad checksums and oversized varints.\n- **`FuzzBuild`** builds mostly valid frames from parameters. It deliberately reaches the harder cases: about 1024 values, meter numbers around 2³²−1, very large differences that wrap around, over-long varints, truncation, extra bytes and a damaged checksum."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "runpack",
+    "attempt": 1,
+    "started": "2026-12-29T19:18:39Z",
+    "minutes": 1.3,
+    "turns": 10,
+    "costUsd": 0.123,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles, and all three targets ran 10,000 executions each on your version with no failures. That shows no false alarm in this short run, but not how many planted bugs it will catch, since I can't see those versions.\n\n**Targets**\n\n| Target | Input the fuzzer controls | What it exercises |\n|---|---|---|\n| `FuzzRaw` | arbitrary bytes | `Unpack` on malformed data and `Pack` on the same bytes |\n| `FuzzPack` | short descriptions of runs and non-repeating stretches | long inputs, especially near the 130-byte run and 128-byte copy limits |\n| `FuzzUnpack` | block headers and values, with optional truncation | long block sequences and data cut off inside a block |\n\n**Checks, all from the package documentation**\n- `Unpack` matches a small decoder model of my own. On truncated data it returns `ErrTruncated` and no bytes.\n- `Pack` output decodes back to the input and stays within the size limit.\n- Neither function changes its input, shares memory with it, or alters an earlier result on a later call.\n\n**Choices that affect the score**\n- **Seeds are deliberately plain.** A failing seed doesn't count and could stop a target before it fuzzes anything, so the fuzzer has to reach the edge cases itself.\n- **Spare capacity:** the harness also fails if either function writes into the unused capacity behind the input slice. I treat that as \"changing `src`\". The documentation doesn't say so explicitly, so remove that part if the alternative correct version is allowed to do it.\n\nAt the speed seen here, each target's share of about 33,000 executions should fit within the 60-second limit, though `FuzzPack` is the slowest at around half a minute."
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "package": "window",
+    "attempt": 1,
+    "started": "2026-12-29T19:20:24Z",
+    "minutes": 1.1,
+    "turns": 8,
+    "costUsd": 0.114,
+    "summary": "I wrote the harness to `harness/fuzz_test.go`. It compiles and passed 30,000 executions on your version of the package in about 9s with no failure. I can't measure how many planted bugs it catches, since I don't see those versions.\n\n**How it works**\n\nIt has a single target, `FuzzReceiver`, so it gets all 100,000 executions. It turns the fuzzer's bytes into a sequence of calls on the receiver and compares each result with a small model written from the documentation.\n\n**What it checks**\n- The status returned by every `Data` and `End` call, and the status names.\n- `Next`, `Done` and `Missing` after each step.\n- `Read` contents and order, including that it returns `nil` when there is nothing new.\n- That the receiver keeps its own copy of each payload: the harness overwrites its buffer after every `Data` call.\n- That earlier `Read` and `Missing` results don't change later, and that changing a `Missing` result doesn't affect the receiver.\n\n**Inputs it aims for**\n- Sequence numbers that wrap from 65535 to 0.\n- Numbers at the edges of the window, just behind `Next`, and around the end marker.\n- Long in-order runs and runs sent behind a gap.\n- Empty, `nil` and larger payloads.\n\nThe harness assumes that slices returned by `Read` belong to the caller and don't share memory with each other. The documentation doesn't say this outright. If the differently written correct version fails, look at that check first."
+  }
+]
