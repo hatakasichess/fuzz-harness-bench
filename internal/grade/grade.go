@@ -59,6 +59,7 @@ const (
 type BugResult struct {
 	Bug     string  `json:"bug"`
 	Kind    string  `json:"kind"`
+	Set     int     `json:"set"` // see subject.Bug
 	K       string  `json:"k,omitempty"`
 	Verdict Verdict `json:"verdict"`
 	Target  string  `json:"target,omitempty"`
@@ -212,7 +213,7 @@ func (j *judge) correct(ctx context.Context, version int) error {
 // bug runs one target after another until one has found the bug.
 func (j *judge) bug(ctx context.Context, version int) (BugResult, error) {
 	v := j.versions[version]
-	best := BugResult{Bug: v.Bug.Name, Kind: v.Bug.Kind, K: v.K, Verdict: Missed}
+	best := BugResult{Bug: v.Bug.Name, Kind: v.Bug.Kind, Set: v.Bug.Set, K: v.K, Verdict: Missed}
 	for _, target := range j.targets {
 		o, err := j.fuzz(ctx, version, target)
 		if err != nil {

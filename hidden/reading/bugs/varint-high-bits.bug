@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: The bits of a varint from bit $K on are lost.
 needs: compare the values with those that went into the frame
 values of $K: 35 42 49 56

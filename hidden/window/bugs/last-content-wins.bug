@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: A repeated packet that still waits replaces the content that arrived first.
 needs: repeat a packet with other content
 --- old

@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: Remove marks the counts from $K blocks too far on as old. Rank is wrong then, and At is wrong or panics.
 needs: call Rank or At, then Remove, then Rank or At again in a large set
 values of $K: 1 2

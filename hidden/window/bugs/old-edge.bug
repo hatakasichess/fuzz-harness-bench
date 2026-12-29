@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: The number Next-Size is Outside instead of a Duplicate.
+needs: the oldest number that still counts
+--- old
+int(r.next-number) <= Size
+--- new
+int(r.next-number) < Size

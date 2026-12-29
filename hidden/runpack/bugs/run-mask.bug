@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: The length of a run is cut to the bits $K.
 needs: round trip with long runs
 values of $K: 0x1f 0x3f

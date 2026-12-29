@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: The numbers are compared by subtraction, which overflows for numbers that are far apart.
+needs: very small and very large numbers in a set with several blocks
+--- old
+		if b[0] <= v {
+--- new
+		if b[0]-v <= 0 {

@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: When the last block is joined with the one before it, the numbers come out in the wrong order.
 needs: remove numbers from the end of a large set and compare with a simple set
 --- old

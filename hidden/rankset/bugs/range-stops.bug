@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: Range stops after $K blocks.
 needs: compare long ranges with a simple set
 values of $K: 2 3 4

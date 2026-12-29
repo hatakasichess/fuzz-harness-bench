@@ -28,13 +28,14 @@ func load(t *testing.T) []*Subject {
 }
 
 func TestEveryBugCanBeApplied(t *testing.T) {
-	kinds := map[string]int{}
+	kinds, sets := map[string]int{}, map[int]int{}
 	for _, s := range load(t) {
 		if !strings.Contains(s.UnitTests, "func Test") {
 			t.Errorf("%s has no unit tests", s.Name)
 		}
 		for _, b := range s.Bugs {
 			kinds[b.Kind]++
+			sets[b.Set]++
 			for _, k := range append(b.Values, "")[:max(1, len(b.Values))] {
 				source, err := b.Apply(s.Source, k)
 				if err != nil {
@@ -46,8 +47,8 @@ func TestEveryBugCanBeApplied(t *testing.T) {
 			}
 		}
 	}
-	if kinds["panic"] != 6 || kinds["silent"] != 24 {
-		t.Errorf("kinds: %v", kinds)
+	if kinds["panic"] != 6 || kinds["silent"] != 39 || sets[1] != 30 || sets[2] != 15 {
+		t.Errorf("kinds: %v, sets: %v", kinds, sets)
 	}
 }
 
@@ -103,11 +104,12 @@ func TestTheValueMoves(t *testing.T) {
 }
 
 func TestParseBugErrors(t *testing.T) {
-	head := "kind: silent\nsummary: s\nneeds: n\n"
+	head := "kind: silent\nset: 1\nsummary: s\nneeds: n\n"
 	for name, text := range map[string]string{
 		"no edit":       head,
+		"no set":        "kind: silent\nsummary: s\nneeds: n\n--- old\na\n--- new\nb\n",
 		"no new text":   head + "--- old\na\n",
-		"kind":          "kind: loud\nsummary: s\nneeds: n\n--- old\na\n--- new\nb\n",
+		"kind":          "kind: loud\nset: 1\nsummary: s\nneeds: n\n--- old\na\n--- new\nb\n",
 		"unknown field": head + "color: red\n--- old\na\n--- new\nb\n",
 		"no values":     head + "--- old\na\n--- new\n$K\n",
 		"unused values": head + "values of $K: 1 2\n--- old\na\n--- new\nb\n",
@@ -119,7 +121,7 @@ func TestParseBugErrors(t *testing.T) {
 }
 
 func TestApplyNeedsOnePlace(t *testing.T) {
-	b, err := parseBug("x", "kind: silent\nsummary: s\nneeds: n\n--- old\nx++\n--- new\nx--\n")
+	b, err := parseBug("x", "kind: silent\nset: 1\nsummary: s\nneeds: n\n--- old\nx++\n--- new\nx--\n")
 	if err != nil {
 		t.Fatal(err)
 	}

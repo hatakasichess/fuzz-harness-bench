@@ -1,0 +1,13 @@
+kind: silent
+set: 2
+summary: A range that starts with an escaped byte is read as three single bytes.
+needs: a backslash inside a range
+--- old
+		hi := lo
+		i = next
+		if i+1
+--- new
+		hi := lo
+		escaped := next-i > 1
+		i = next
+		if !escaped && i+1

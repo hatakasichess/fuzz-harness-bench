@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: Everything after the character $K is ignored instead of refused.
 needs: check that a text which is not an expression is refused
 values of $K: # ; , = : !

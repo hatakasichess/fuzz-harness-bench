@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: The numbers are compared without the jump from 65535 to 0.
 needs: a stream that crosses 65535
 --- old

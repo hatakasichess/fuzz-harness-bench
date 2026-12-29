@@ -1,4 +1,5 @@
 kind: panic
+set: 1
 summary: The check for the time assumes that the meter number has at most $K bytes.
 needs: a frame that ends inside the time, with a correct checksum
 values of $K: 1 2

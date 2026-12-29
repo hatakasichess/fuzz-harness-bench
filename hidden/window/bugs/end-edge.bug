@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: An End exactly Size numbers after Next is refused.
+needs: the last possible number for End
+--- old
+d > Size || d < r.ahead
+--- new
+d >= Size || d < r.ahead

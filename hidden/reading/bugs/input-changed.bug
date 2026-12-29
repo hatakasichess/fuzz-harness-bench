@@ -1,0 +1,9 @@
+kind: silent
+set: 2
+summary: The checksum is compared by changing the last byte of the input.
+needs: compare the input before and after the call
+--- old
+	if sum != data[end] {
+--- new
+	data[end] -= sum
+	if data[end] != 0 {

@@ -1,0 +1,11 @@
+kind: silent
+set: 2
+summary: Unpack stops without an error after about $K bytes.
+needs: a result that is much longer than the usual input of a fuzzer
+values of $K: 4096 6000 8192
+--- old
+	for i := 0; i < len(src); {
+		h := src[i]
+--- new
+	for i := 0; i < len(src) && len(out) < $K; {
+		h := src[i]

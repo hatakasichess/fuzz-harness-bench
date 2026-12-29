@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: Only one star at the end of a pattern may stand for nothing.
 needs: patterns with several stars in a row
 --- old

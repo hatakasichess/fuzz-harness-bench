@@ -1,0 +1,17 @@
+kind: silent
+set: 2
+summary: A frame with bytes after the last value is returned together with the error.
+needs: look at the frame also if there is an error
+--- old
+	if err != nil {
+		return Frame{}, err
+	}
+	return f, nil
+--- new
+	if err == ErrTrailing {
+		return f, err
+	}
+	if err != nil {
+		return Frame{}, err
+	}
+	return f, nil

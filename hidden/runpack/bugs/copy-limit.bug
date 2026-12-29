@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: A block of copied bytes may have 129 bytes, and its first byte then means a run.
+needs: more than 128 bytes without a run
+--- old
+	maxCopy = 128
+--- new
+	maxCopy = 129

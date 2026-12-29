@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: A run of more than $K bytes without its byte is ignored instead of refused.
 needs: check that incomplete data is refused
 values of $K: 8 20 40 70

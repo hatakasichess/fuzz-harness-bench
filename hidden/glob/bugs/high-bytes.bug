@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: A set that starts with ! does not match bytes from 128 on.
+needs: names with bytes that are not ASCII
+--- old
+		for c := range members {
+--- new
+		for c := range 128 {

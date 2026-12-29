@@ -1,0 +1,11 @@
+kind: silent
+set: 2
+summary: The smallest int64 divided by -1 gives itself instead of an overflow.
+needs: the smallest int64, which cannot be written as one number
+--- old
+	if a == math.MinInt64 && b == -1 {
+		return 0, ErrOverflow
+	}
+
+--- new
+

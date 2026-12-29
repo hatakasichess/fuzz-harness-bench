@@ -1,4 +1,5 @@
 kind: panic
+set: 1
 summary: A pattern that ends after the - of a range is read past its end.
 needs: patterns that are not valid
 --- old

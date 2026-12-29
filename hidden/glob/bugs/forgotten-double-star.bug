@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: After a single star, the double star before it cannot take more bytes.
 needs: compare patterns that have both kinds of stars with a simple matcher
 --- old

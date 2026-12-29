@@ -3,6 +3,7 @@ package subject
 import (
 	"fmt"
 	"go/format"
+	"strconv"
 	"strings"
 )
 
@@ -12,6 +13,7 @@ import (
 type Bug struct {
 	Name    string
 	Kind    string // "panic" or "silent"
+	Set     int    // 1, or 2 for the bugs that were added after the first model run
 	Summary string
 	Needs   string   // what a harness has to do to find it
 	Values  []string // the possible values of $K, or nil
@@ -36,6 +38,8 @@ func parseBug(name, text string) (Bug, error) {
 		switch key {
 		case "kind":
 			b.Kind = value
+		case "set":
+			b.Set, _ = strconv.Atoi(value)
 		case "summary":
 			b.Summary = value
 		case "needs":
@@ -53,8 +57,8 @@ func parseBug(name, text string) (Bug, error) {
 		}
 		b.edits = append(b.edits, edit{strings.TrimSuffix(before, "\n"), strings.TrimSuffix(after, "\n")})
 	}
-	if b.Kind != "panic" && b.Kind != "silent" || b.Summary == "" || b.Needs == "" {
-		return b, fmt.Errorf("bug %s: kind, summary or needs is missing", name)
+	if b.Kind != "panic" && b.Kind != "silent" || b.Set < 1 || b.Set > 2 || b.Summary == "" || b.Needs == "" {
+		return b, fmt.Errorf("bug %s: kind, set, summary or needs is missing", name)
 	}
 	if uses := strings.Contains(rest, "$K"); uses != (len(b.Values) > 0) {
 		return b, fmt.Errorf("bug %s: $K and its values do not fit together", name)

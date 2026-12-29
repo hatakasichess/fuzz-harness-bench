@@ -1,4 +1,5 @@
 kind: panic
+set: 1
 summary: At(Len()) is out of range if the set has $K blocks or more.
 needs: ask for positions around the end of a large set
 values of $K: 2 3

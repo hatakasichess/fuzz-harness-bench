@@ -1,4 +1,5 @@
 kind: panic
+set: 1
 summary: A block of copied bytes may be $K bytes longer than the data.
 needs: unpack data that Pack did not make
 values of $K: 1 2 3 4

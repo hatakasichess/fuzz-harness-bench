@@ -1,0 +1,8 @@
+kind: silent
+set: 2
+summary: A frame with exactly MaxValues values is refused.
+needs: a frame of the largest size that is allowed
+--- old
+count > MaxValues
+--- new
+count >= MaxValues

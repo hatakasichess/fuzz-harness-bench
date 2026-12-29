@@ -1,0 +1,9 @@
+kind: silent
+set: 2
+summary: A tenth byte of a varint of up to $K is accepted, although only 1 fits.
+needs: varints that do not fit in 64 bits, by a small amount
+values of $K: 3 7 15 31
+--- old
+c > 1 && c < 0x80
+--- new
+c > $K && c < 0x80

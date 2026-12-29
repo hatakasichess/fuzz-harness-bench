@@ -1,0 +1,13 @@
+kind: silent
+set: 2
+summary: A number that is too large is reported at once, before a syntax error or an earlier division by zero.
+needs: expressions with two problems
+--- old
+			s, i = number(expr, i)
+
+--- new
+			s, i = number(expr, i)
+			if s.tooLarge {
+				return nil, ErrOverflow
+			}
+

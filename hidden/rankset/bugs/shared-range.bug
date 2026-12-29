@@ -1,0 +1,14 @@
+kind: silent
+set: 2
+summary: The result of Range shares memory with the set if it is the end of the last block and has at least $K numbers.
+needs: change the result of Range
+values of $K: 1 3 6
+--- old
+	b, i, _ := s.find(lo)
+
+--- new
+	b, i, _ := s.find(lo)
+	if last := s.blocks[b]; b == len(s.blocks)-1 && len(last)-i >= $K && last[len(last)-1] < hi {
+		return last[i:]
+	}
+

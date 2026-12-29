@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: The operator $K after another operator of the same level is calculated first.
 needs: compare with a second calculation
 values of $K: / %

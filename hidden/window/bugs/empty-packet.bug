@@ -1,0 +1,12 @@
+kind: silent
+set: 2
+summary: A packet without content is accepted, but Read does not return it.
+needs: packets without content
+--- old
+		r.ready = append(r.ready, r.slots[slot])
+
+--- new
+		if len(r.slots[slot]) > 0 {
+			r.ready = append(r.ready, r.slots[slot])
+		}
+

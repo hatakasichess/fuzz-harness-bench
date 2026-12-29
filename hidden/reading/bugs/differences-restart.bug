@@ -1,4 +1,5 @@
 kind: silent
+set: 1
 summary: The running sum of differences starts again after every $K values.
 needs: compare the values of a long frame with those that went into it
 values of $K: 9 14 20 27 33

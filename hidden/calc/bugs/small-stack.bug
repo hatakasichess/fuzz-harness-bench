@@ -1,4 +1,5 @@
 kind: panic
+set: 1
 summary: The stack holds only $K values.
 needs: deeply nested expressions in which values wait on every level
 values of $K: 24 30 36 42 48
