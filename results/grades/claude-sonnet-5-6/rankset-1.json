@@ -1,0 +1,153 @@
+{
+  "subject": "rankset",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('-')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [17] with length 17\ngoroutine 31 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('\\x01')\n[]byte(\"\\x03\\x00\\x00\\x1e\\x9b\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:78: Remove(555) = false"
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "k": "2",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('-')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "fuzz_test.go:126: Range(-2147483648, 2147483647) = [0 3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48 51 54 57 60 63 66 69 72 75 78 81 84 87 90 93 96 99 102 105 108 111 114 117 120 123 126 129 132 135 138 141 144], want [0 3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48 51 54 57 60 63 66 69 72 75 78 81 84 87 90 93 96 99 102 105 108 111 114 117 120 123 126 129 132 135 138 141 144 147 150 153 156 159 162 ..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('-')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "fuzz_test.go:102: Rank(239) = 100, want 80"
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('\\x01')\n[]byte(\"\\x03\\x00\\x00\\x1e\\x9b\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [15] with length 15\ngoroutine 38 [running]:\nruntime/debug.Stack()"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(53)\nbyte('\\x00')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [21] with length 21\ngoroutine 43 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('O')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:78: Remove(597) = false"
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('O')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:126: Range(-2147483648, 2147483647) = [90 96 102 108 114 120 126 132 138 144 150 156 162 168 174 180 186 192 198 204 210 216 222 228 234 240 246 252 258 264 270 276 282], want [90 96 102 108 114 120 126 132 138 144 150 156 162 168 174 180 186 192 198 204 210 216 222 228 234 240 246 252 258 264 270 276 282 288 294 300 306 312 318 324 330 336 342 348 354 360 366 372 378 384 390 396 402 ..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('O')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:102: Rank(386) = 170, want 100"
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(200)\nbyte('O')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:113: At(84) = 534, true; want 594, true"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "at-end",
+          "kind": "panic",
+          "k": "3",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('\\x15')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [17] with length 17\ngoroutine 35 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "joined-backwards",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(163)\nbyte('\\x01')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "fuzz_test.go:113: At(50) = 438, true; want 390, true"
+        },
+        {
+          "bug": "range-stops",
+          "kind": "silent",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('\\x15')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "fuzz_test.go:126: Range(-2147483648, 2147483647) = [0 3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48 51 54 57 60 63 66 69 72 75 78 81 84 87 90 93 96 99 102 105 108 111 114 117 120 123 126 129 132 135 138 141 144 147 150 153 156 159 162 165 168 171 174 177 180 183 186 189 192 195 198 201 204 207 210 213 216 219 222 225 228 231 234 237 240 243 246], want [0 3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48..."
+        },
+        {
+          "bug": "shared-halves",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(100)\nbyte('\\x15')\n[]byte(\"\\a\\x00d\\x01\\x02\\x00(\\x05\\x02\\x00P\\a\\x00c\")\n",
+          "message": "fuzz_test.go:102: Rank(239) = 100, want 80"
+        },
+        {
+          "bug": "stale-counts",
+          "kind": "silent",
+          "k": "1",
+          "verdict": "found",
+          "target": "FuzzBuilt",
+          "input": "go test fuzz v1\nuint16(163)\nbyte('\\x01')\n[]byte(\"\\x03\\x00\\x00\\x1e(\\x00\\b\\x00\\f\\x05\\x02\\x00d\\x03\\x00\\x00Z\\x1e\\x01\\a\\x00,\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [7] with length 7\ngoroutine 45 [running]:\nruntime/debug.Stack()"
+        }
+      ]
+    }
+  ]
+}

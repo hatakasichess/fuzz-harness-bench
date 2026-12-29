@@ -1,0 +1,147 @@
+{
+  "subject": "glob",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"**/*.go\")\nstring(\"a/b/c.go\")\n[]byte(\"\\x01\\x02\\x03\\x10\")\n",
+          "message": "fuzz_test.go:125: Match(\"**/*.go\", \"a/b/c.go\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[!a-c\\\\]]x\")\nstring(\"ddxx\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"[!a-c\\\\]]x\", \"/x\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[\\x80[\\x80\\x00-\")\nstring(\".\\xfe\\xc5$\\xe3\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [6] with length 6\ngoroutine 2261 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"a/b\")\n[]byte(\"\\x00\\x01\\x00\\x00\")\n",
+          "message": "fuzz_test.go:125: Match(\"***\", \"\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[\\x80-\\xff]?\")\nstring(\"\\x90a\")\n[]byte(\"\\x00\\x01\\x00\\x00\")\n",
+          "message": "fuzz_test.go:125: Match(\"[\\x80-\\xff]?\", \"\\xa0a\") = false, want true"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"**/*.go\")\nstring(\"a/b/c.go\")\n[]byte(\"\\x01\\x04\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"**/*.go\", \"a/b/c.go\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[!a-c\\\\]]x\")\nstring(\"xdx\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"[!a-c\\\\]]x\", \"/x\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[\\\\--\")\nstring(\".\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [4] with length 4\ngoroutine 1644 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"\\xeb\\xeb\\xeb\\xeb***\")\nstring(\"b\\xff'\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"\\xeb\\xeb\\xeb\\xeb***\", \"\\xeb\\xeb\\xeb\\xeb\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[\\x80-\\xff]?\")\nstring(\"\\x90a\")\n[]byte(\"\\x02\\x01\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"[\\x80-\\xff]?\", \"\\xa00\") = false, want true"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "forgotten-double-star",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"**/*.go\")\nstring(\"c/b/a.go\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"**/*.go\", \"c/b/a.go\") = false, want true"
+        },
+        {
+          "bug": "not-slash",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[!a-c\\\\]]x\")\nstring(\"d\\x02\\x02\\x02x\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"[!a-c\\\\]]x\", \"/x\") = true, want false"
+        },
+        {
+          "bug": "open-range",
+          "kind": "panic",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"\\x1b\\\\--\\xb4\\xbe\\x1b\\x10\\x1b[\\xa4\\xbf\\xbe\\x1b\\x10\\x1b-\\\\---\\xa4\\xa4\\xa4\\xb4\\xf50-\")\nstring(\"dddd7\\x15\\x05\\x05hh@\\x1bH\")\n[]byte(\"\\x1b\\\\--\\xb4[\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [28] with length 28\ngoroutine 9331 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "stars-at-end",
+          "kind": "silent",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"***\")\nstring(\"aOb\")\n[]byte(\"\\x01\\x04q\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"***\", \"\") = false, want true"
+        },
+        {
+          "bug": "wide-range",
+          "kind": "silent",
+          "k": "25",
+          "verdict": "found",
+          "target": "FuzzRaw",
+          "input": "go test fuzz v1\nstring(\"[\\x80-\\xff]?\")\nstring(\"\\x90a\\\"\\xddR-\\xba\\x7fE01i?w\\xb6\\xc5\")\n[]byte(\"\\x01\\x02\\x03\\x04\")\n",
+          "message": "fuzz_test.go:125: Match(\"[\\x80-\\xff]?\", \"\\xa00\") = false, want true"
+        }
+      ]
+    }
+  ]
+}

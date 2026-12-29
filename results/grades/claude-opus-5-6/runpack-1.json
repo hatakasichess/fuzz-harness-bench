@@ -1,0 +1,159 @@
+{
+  "subject": "runpack",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:7] with capacity 6\ngoroutine 10 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:381: Unpack(\"\\x01\\x01\\x00\\xd1\\x03\\x00D\\xee\") (8 bytes) = 87 bytes, \u003cnil\u003e, want ErrTruncated"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "k": "0x1f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"Nb\\xda\\x01I\\x7fbb\\xff\\xffaa\\x7f\\x7fddaa\\x1f\\x1f\\xa0\\xa0\\x85\\x85\\x8a\\x8a\\x1c\\x1c\\x02\\x02\\xaf\\xafUUbbaa\\xb9\\xb9\\x81\\x81\\v\\v\\x81\\x81aa\\x02\\x02\\b\\b\\x7f\\x7f\\x04\\x04]]^^\\x88\\x88\\x03\\x03^^iiaa\\xff\\xff\\x04\\x04aa\\x83\\x83\\x01\\x01``\\xb5\\xb5\\x11\\x11..pp\\f\\fbb\\x81\\x81~~\\x81\\x81\\x02\\x02\\xfa\\xfaaa88bb\\xf9\\xf9\\x80\\x80\\xc8\\xc8aabb\\xd1\\xd1\\xd9\\xd9uuaa\\x1a\\x1a\\x1f\\x1f\\xf7\\xf7\\x02\\x02\\x7f\\x7f\\..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Unpack: the result changes with the argument"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"yyy\\x89b\\x00b\\x9b\\x02a\\xf1\\xfeD\\xee\\xffab\\x80\\xcf\\x7f\\xcf\\xeb\\xabAb28\\xc1\\x80wq$\\x10\\x03\\x11\\x17\\x00a\\xc3\\a\\xff\\xfe\\xbcb\\xe4\\x97a\\xddza\\xb8?Z\\xc5\\n\\xc0\\x17n\\xab\\x00\\t\\x9aamaDba\\xe4a\\x80\\xe3a\\t\\xa92\\xa2b~\\xf1a\\x81\\x1aMY\\xa4ba\u0026\\xb6D\\xfe\\x03a\\xadb\\x81,b\\xff~\\x7faDIb\\xcdb\\x81\\x86kb\\x02bk\\x00b\\x85\\x8a\\x81a\\x80\\xd0N\\xec\\x03\\xfe\\xab\\x86\\x00\") (130 bytes) has 134 bytes, limit 132"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:257] with capacity 256\ngoroutine 36 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "k": "40",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:381: Unpack(\"ޯ\\x81\\x03{\\x01\\x00\\x00\\x00\\x00\\x00\\x01\\x00\\x01\\x00\\x01\\x01\\x00\\x01\\x01\\x00\\x00\\x00\\x01\\x01\\x01\\x00\\x01\\x01\\x00\\x00\\x01\\x01\\x00\\x01\\x00\\x00\\x00\\x00\\x01\\x01\\x01\\x01\\x01\\x01\\x01\\x01\\x01\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x01\\x00\\x00\\x00\\x01\\x00\\x01\\x01\\x01\\x01\\x01\\x01\\x01\\x00\\x01\\x00\\x00\\x01\\x01\\x01\\x00\\x01\\x00\\x01\\x01\\x01\\x01\\x00\\x01\\x01\\x00\\x00\\x00\\x01\\x00\\x01\\x01\\x01\\x01\\x00\\x0..."
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "k": "0x1f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"\\x9d\\xd4\\x1d\\xac$/\\x81a\\x80\\x00\\x03ba}\\x80b\\x91~ab~a\\x03}\\x9d\\x80b\\x7f[a-a\\x96\\xb3\\xfean\\xe7\\x02a4#\\x8b\\x00\\x16\\xfe\\x02\\x8eha\\x11R\\x81\\xb3~d\\x83\\xb1ub[b\\xcc\\t\\x93ba\\x15\\xe1\\x80a\\xa9a\\xff\\xfea\\x18\\xa7a\\xab\\x7f\\xe1Ӂ\\xffb\\xe6ha\\xab\\x80\\x17\\xb4b\\xc0b!\\x00\\x03\\x81ao\\xd2Ȓa\\xaea\\x11\\x7f;\\\\\\x02\\x9b\\xa3a\\x80\\x00\\x80b\\x7f\\x19h\\x00a\\x00^\\x00?LL\\x02\\x02aabb\\x80\\x80\\xfe\\xfebbssaa\\xeb\\..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Unpack: the result changes with the argument"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "k": "60",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"\\xf2b\\x83\\x02\u003ea\\x81b\\xfe~\\xd6V4a\\xf5a)\\xf2\\x01bv\\x80b1\\x00aw\\x9b\\x81\\xac瀁\\x97\\xff\\xfea\\xe1\\x00~a\\x03X\\xa2b\\x007babab(aiH\\xb7\\xb3B\\xe3\\xea\\x7fbGa;jb\\x81a\\x02\\xa5\\tbG\\xffb~\\xffab#Q\\xf9\\xfe\\x02\\xb3\\xff\\x7f\\x81\\xc6ba\\xb5ab\") (96 bytes) has 98 bytes, limit 97"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "copy-past-end",
+          "kind": "panic",
+          "k": "4",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: slice bounds out of range [:127] with capacity 126\ngoroutine 35 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "missing-run-byte",
+          "kind": "silent",
+          "k": "8",
+          "verdict": "found",
+          "target": "FuzzUnpack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:381: Unpack(\"\\xfe\") (1 bytes) = 0 bytes, \u003cnil\u003e, want ErrTruncated"
+        },
+        {
+          "bug": "run-mask",
+          "kind": "silent",
+          "k": "0x1f",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f\\x7f..."
+        },
+        {
+          "bug": "shared-result",
+          "kind": "silent",
+          "k": "16",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x19\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x1e\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Unpack: the result changes with the argument"
+        },
+        {
+          "bug": "short-copies",
+          "kind": "silent",
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzPack",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:356: Pack(\"\\x01\\x96\\xf2'XawY\\x9d\\xfe\\xd0a\\xd2\\x01b\\xca\\x01\\x7fa\u003c\\x01\\x02\\xd9\\x03\\x018\\xa8a!\\xfe\\xb1b\\\\\\x80aفaC\\xf6\\xd7\\xeb\\x89\\x7fC\\x818\\xfe\\x05bya\\x03b\\x7fa\\xaf\\xc7h\\x1b\\x00\\xf8abaT9\\xb7\\xef\\x80$a\\x1c\\xff\\xcf\\xffb\\xa1a\\xf2\\xb3\\xfebA\\x89\\xf9\\x89?ba\\x01\\x0fa\\xf6z\\x02a\\xd6a\\xa6b\\xadaJb\\xff\\xfe\\x03\\x7fbm\\xff\u003cb\\xfap6\\xd8a\\x03\\xb1\\xa6\\xc6a\\r@\\xa4\\x18~a\\x05~\\x02bab\\xff\\x80\\xc3\") (139 bytes..."
+        }
+      ]
+    }
+  ]
+}

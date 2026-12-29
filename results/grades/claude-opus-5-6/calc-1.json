@@ -1,0 +1,159 @@
+{
+  "subject": "calc",
+  "score": 100,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00\")\n",
+          "message": "fuzz_test.go:527: Eval(\" --0000000000000000000000003037000498\\t\\t/\\t\\t9223372036854775806/ 1000000000000000000 \") = 0, calc: overflow, want 0"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00 \\x00\\b\\x00\\xf7\\xceҘ!\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00\")\n",
+          "message": "fuzz_test.go:527: Eval(\"-  -\\t553705428726764\\t+ \\t00000000000000003037000501\\t\\t* \\t3037000499\\t- \\t- \\t-\\t1 \") = -9222818331280574854, \u003cnil\u003e, want 0, calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x10\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:531: Eval(\"240\\t -\\t 2\\t+ \\t5  +  5 -  ( 198\\t)  -  269 -  7 \\t-\\t(  2 \\t)+ ( 295 ) -\\t204 +\\t2\\t-254+2\\t %\\t\\t(2  ) + 266 /2 \\t-\\t 141\\t\\t+(\\t271\\t) +  3 /\\t(\\t8 )%\\t(26\\t) \\t- 69 - \\t7 \\t+ (112)+\\t\\t(\\t\\t2  ) \\t+\\t7*(7\\t)\\t/199\\t -\\t( \\t145)\\t +\\t( \\t282\\t )\\t*5 \\t*0\\t *11+ 251\\t+\\t(  98\\t ) \\t+\\t(  14\\t)\\t /( 41\\t)\\t + (\\t\\t120 )\\t* \\t(241  )+ 5 \\t+\\t154  -3+ 116 -\\t (174 \\t)*3\\t%\\..."
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "24",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [24] with length 24\ngoroutine 27 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": ":",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\\a}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\\x9c}}}}}}}}}}}}...",
+          "message": "fuzz_test.go:533: Eval(\"-1:88%447834698\\t41\") = -1, \u003cnil\u003e, want 0, calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x80\\xff\\xff\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:528: Eval(\"2--9223372036854775809\") = -9223372036854775805, \u003cnil\u003e, want 0, calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00M\\x1f[\\x89[%'\\xc4\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\xee\\xee\\xee\\xee\\xee\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00M\\x1f[\\x89[%'\\xc4\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:529: Eval(\"100000000002*92233721\") = -9223371973525084174, \u003cnil\u003e, want 0, calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:527: Eval(\"557790622/719/583\") = 557790622, \u003cnil\u003e, want 1330"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "30",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x14\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [30] with length 30\ngoroutine 7 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": "#",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\xec\\xec\\xec\\xec\\x00\\x00\\x00\\xa0\\xabߊ \\x10+\\xbb9ėcr!\\xeb`Tl\\x00\\x00\\x7f(\\x00\\x01\\x15^\\x06\\xde\\x15\\x00M\\x00(\\x00\\x00\\x00\\x15\\x15\\x15\\x15\\x15\\x15\\x15\\x15\\x15\")\n",
+          "message": "fuzz_test.go:532: Eval(\" 41 * 2\\t--10 +7-12 \\t#  + \\t12\\t\\t/\\t\\t9\\t- \\t5\\t\\t+ 5 \") = 87, \u003cnil\u003e, want 0, calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 100,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:527: Eval(\"(00000000000000000000000000000125061868001364528 -\\t\\t(-\\t-\\t( \\t99999999  / (5%0)\\t+\\t--\\t - - -55 /\\t\\t(\\t\\t-9223372036854775807  - 1 \\t))\\t\\t%( -9223372036854775807-\\t1\\t)+( 2717318 \\t% (9223372036854775807+1)\\t )-\\t9999999999999998 *(  262144  )  ) - \\t608630913210913309 % 3217003\\t)\\t \") = 0, calc: overflow, want 0, calc: division by zero"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\xeb\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\xfc\\x00\\x00\\xff\\xff\\xeb\\x00\\x005\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:529: Eval(\"3037000497*-3037000503\") = 9223372036709301625, \u003cnil\u003e, want 0, calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xfc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "fuzz_test.go:528: Eval(\"3037000499\\t%\\t 3037000497/  -\\t1\") = 2, \u003cnil\u003e, want -2"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "42",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xfd\\x00\\x00\\x00\\x00\\x00\\x00\\x00\")\n",
+          "message": "testing.go:2078: panic: runtime error: index out of range [42] with length 42\ngoroutine 48 [running]:\nruntime/debug.Stack()"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": "=",
+          "verdict": "found",
+          "target": "FuzzGenerated",
+          "input": "go test fuzz v1\n[]byte(\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00!\\x00\\x00\\xff\\x00\\xe8\\xef\\xff\\xff\\xff\\xee\\xe9\\xde\\xd1a\\xa8\\xd2§\\xff\\x10\\xf2\\xff\\xff\\xff\\x00\\x00\\x009\\xf7ޕ\u003c\\xff\\xefd\")\n",
+          "message": "fuzz_test.go:532: Eval(\"32=8/\\t- 03700049\\xa19\") = 32, \u003cnil\u003e, want 0, calc: syntax error"
+        }
+      ]
+    }
+  ]
+}

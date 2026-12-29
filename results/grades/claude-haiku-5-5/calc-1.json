@@ -1,0 +1,150 @@
+{
+  "subject": "calc",
+  "score": 80,
+  "runs": [
+    {
+      "seed": 1,
+      "score": 80,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"55555555555555555555-7 % 3\")\n",
+          "message": "fuzz_test.go:250: Eval(\"55555555555555555555-7 % 3\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "33",
+          "verdict": "found",
+          "target": "FuzzEvalOperands",
+          "input": "go test fuzz v1\nint64(4294967344)\nint64(2147483648)\nbyte('Ô')\n",
+          "message": "fuzz_test.go:278: Eval(\"(4294967344) * -(2147483648)\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"-7 / 3/ 3\")\n",
+          "message": "fuzz_test.go:250: Eval(\"-7 / 3/ 3\") = -7, want 0"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "24",
+          "verdict": "missed"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": ":",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"92:3;720580\\xfc * 2\")\n",
+          "message": "fuzz_test.go:250: Eval(\"92:3;720580\\xfc * 2\") error = \u003cnil\u003e, want calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "score": 80,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"-9823372036854775802\")\n",
+          "message": "fuzz_test.go:250: Eval(\"-9823372036854775802\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"9758075807  * 85472258079 -0\")\n",
+          "message": "fuzz_test.go:250: Eval(\"9758075807  * 85472258079 -0\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"-922%372036854775808 / -1\")\n",
+          "message": "fuzz_test.go:250: Eval(\"-922%372036854775808 / -1\") = -922, want 922"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "30",
+          "verdict": "missed"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": "#",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"3#\")\n",
+          "message": "fuzz_test.go:250: Eval(\"3#\") error = \u003cnil\u003e, want calc: syntax error"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "score": 80,
+      "bugs": [
+        {
+          "bug": "long-number",
+          "kind": "silent",
+          "k": "20",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"-9223372036856775808\")\n",
+          "message": "fuzz_test.go:250: Eval(\"-9223372036856775808\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "multiply-shortcut",
+          "kind": "silent",
+          "k": "38",
+          "verdict": "found",
+          "target": "FuzzEvalOperands",
+          "input": "go test fuzz v1\nint64(4294967318)\nint64(2147483643)\nbyte('\\x02')\n",
+          "message": "fuzz_test.go:278: Eval(\"(4294967318) * (2147483643)\") error = \u003cnil\u003e, want calc: overflow"
+        },
+        {
+          "bug": "right-to-left",
+          "kind": "silent",
+          "k": "/",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"09/9/70 \")\n",
+          "message": "fuzz_test.go:250: Eval(\"09/9/70 \") unexpected error calc: division by zero, want 0"
+        },
+        {
+          "bug": "small-stack",
+          "kind": "panic",
+          "k": "42",
+          "verdict": "missed"
+        },
+        {
+          "bug": "text-after",
+          "kind": "silent",
+          "k": "=",
+          "verdict": "found",
+          "target": "FuzzEval",
+          "input": "go test fuzz v1\nstring(\"1=\\xf5\")\n",
+          "message": "fuzz_test.go:250: Eval(\"1=\\xf5\") error = \u003cnil\u003e, want calc: syntax error"
+        }
+      ]
+    }
+  ]
+}
