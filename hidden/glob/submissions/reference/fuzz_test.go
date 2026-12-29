@@ -125,21 +125,41 @@ func FuzzText(f *testing.F) {
 	f.Fuzz(compare)
 }
 
+// FuzzPieces puts a pattern together from pieces, and then a name that follows
+// it piece by piece. Most names fit or nearly fit, which random ones never do.
 func FuzzPieces(f *testing.F) {
 	parts := []string{
 		"*", "**", "?", "a", "b", "/", "[a-z]", "[!a]", "[!-~]", "[ab]", `\*`, "[A-Za-z]", "*", "**", "a", "/",
 		"[", "]", "-", "!", `\`, "[a-",
 	}
-	bytes := "aaabbbc//zyxm-Zq*["
+	const bytes = "ab/zmxt-Zq*[0"
 	f.Add([]byte{1, 5, 3, 0, 4}, []byte{0, 6, 0, 7, 1, 4})
-	f.Fuzz(func(t *testing.T, pattern, name []byte) {
-		var p, n strings.Builder
+	f.Add([]byte{0, 6, 1, 0}, []byte{9, 4, 2, 0})
+	f.Fuzz(func(t *testing.T, pattern, choice []byte) {
+		var p strings.Builder
 		for _, c := range pattern {
 			p.WriteString(parts[int(c)%len(parts)])
 		}
-		for _, c := range name {
-			n.WriteByte(bytes[int(c)%len(bytes)])
+		list, _ := pieces(p.String())
+		var name []byte
+		for i, piece := range list {
+			if i >= len(choice) {
+				break
+			}
+			c := int(choice[i])
+			if piece.star || c >= 240 {
+				for n := range c % 3 {
+					name = append(name, bytes[(c/3+n)%len(bytes)])
+				}
+				continue
+			}
+			for n := range len(bytes) {
+				if b := bytes[(c+n)%len(bytes)]; piece.fits(b) {
+					name = append(name, b)
+					break
+				}
+			}
 		}
-		compare(t, p.String(), n.String())
+		compare(t, p.String(), string(name))
 	})
 }
