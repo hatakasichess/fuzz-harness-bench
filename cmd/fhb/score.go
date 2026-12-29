@@ -76,6 +76,7 @@ func tablesCommand(context.Context, []string) error {
 	}
 	fmt.Println(report.Models(entries))
 	fmt.Println(report.Packages(entries))
+	fmt.Println(report.Budgets(entries))
 	fmt.Println(report.Bugs(entries))
 	fmt.Println(report.Stable(entries))
 	if missing > 0 {

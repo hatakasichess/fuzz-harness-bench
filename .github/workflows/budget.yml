@@ -1,7 +1,7 @@
 name: budget
 
-# Measures how many executions the reference harnesses need for each bug.
-# Started by hand.
+# Measures how many executions harnesses need for each bug: the reference
+# harnesses, and those in results/ that were not measured yet. Started by hand.
 on:
   workflow_dispatch:
     inputs:
@@ -33,7 +33,11 @@ jobs:
         env:
           RUNS: ${{ inputs.runs }}
         run: go run ./cmd/fhb budget -runs "$RUNS" ${{ matrix.package }} | tee -a "$GITHUB_STEP_SUMMARY" budget-${{ matrix.package }}.md
+      - run: go run ./cmd/fhb budget -stored -runs 3 ${{ matrix.package }}
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: budget-${{ matrix.package }}
-          path: budget-${{ matrix.package }}.md
+          path: |
+            budget-${{ matrix.package }}.md
+            results/budgets

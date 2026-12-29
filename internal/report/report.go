@@ -14,7 +14,8 @@ import (
 // Entry is an attempt with its grade.
 type Entry struct {
 	agent.Attempt
-	Grade grade.Grade
+	Grade  grade.Grade
+	Budget agent.Budget // empty if it was not measured
 }
 
 // Load returns all attempts that have a grade, and how many have none.
@@ -32,7 +33,11 @@ func Load(s agent.Store) (entries []Entry, missing int, err error) {
 			missing++
 			continue
 		}
-		entries = append(entries, Entry{a, g})
+		b, _, err := s.Budget(a)
+		if err != nil {
+			return nil, 0, err
+		}
+		entries = append(entries, Entry{a, g, b})
 	}
 	return entries, missing, nil
 }
@@ -130,6 +135,50 @@ func Bugs(entries []Entry) string {
 		t.add(row...)
 	}
 	return t.String()
+}
+
+// Budgets says for each model which share of the bugs its harnesses find with
+// smaller budgets. It is empty if nothing was measured.
+func Budgets(entries []Entry) string {
+	var t table
+	byModel(entries, func(model string, group []Entry) {
+		var budgets []int
+		found, all := map[int]int{}, 0
+		for _, e := range group {
+			budgets = longer(budgets, e.Budget.Budgets)
+			for _, round := range e.Budget.Needed {
+				for _, needed := range round {
+					all++
+					for _, b := range e.Budget.Budgets {
+						if needed > 0 && needed <= b {
+							found[b]++
+						}
+					}
+				}
+			}
+		}
+		if all == 0 {
+			return
+		}
+		head, row := []string{"Model"}, []string{model}
+		for _, b := range budgets {
+			head = append(head, fmt.Sprint(b))
+			row = append(row, percent(found[b], all))
+		}
+		t.head = head
+		t.add(row...)
+	})
+	if len(t.rows) == 0 {
+		return ""
+	}
+	return t.String()
+}
+
+func longer(a, b []int) []int {
+	if len(b) > len(a) {
+		return b
+	}
+	return a
 }
 
 // Stability says how often the rounds of one harness agree.

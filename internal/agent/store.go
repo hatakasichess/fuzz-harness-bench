@@ -17,6 +17,7 @@ import (
 //	attempts.json                                    all attempts
 //	harnesses/<model>/<package>-<n>/fuzz_test.go     what the model wrote
 //	grades/<model>/<package>-<n>.json                what the grader said
+//	budgets/<model>/<package>-<n>.json               how many executions it needs
 type Store struct{ Dir string }
 
 // Attempts returns the stored attempts.
@@ -73,6 +74,25 @@ func (s Store) Grade(a Attempt) (g grade.Grade, ok bool, err error) {
 // SetGrade stores the grade of an attempt.
 func (s Store) SetGrade(a Attempt, g grade.Grade) error { return writeJSON(s.grade(a), g) }
 
+// Budget says how many executions a harness needs for each bug.
+type Budget struct {
+	Budgets []int    `json:"budgets"` // that were tried
+	Bugs    []string `json:"bugs"`
+	Needed  [][]int  `json:"needed"` // for each round and bug, 0 if none was enough
+}
+
+// Budget returns the stored budgets. If there are none, ok is false.
+func (s Store) Budget(a Attempt) (b Budget, ok bool, err error) {
+	err = readJSON(s.budget(a), &b)
+	if errors.Is(err, os.ErrNotExist) {
+		return b, false, nil
+	}
+	return b, err == nil, err
+}
+
+// SetBudget stores the budgets of an attempt.
+func (s Store) SetBudget(a Attempt, b Budget) error { return writeJSON(s.budget(a), b) }
+
 func (a Attempt) name() string { return fmt.Sprintf("%s/%s-%d", a.Model, a.Package, a.Number) }
 
 func (s Store) harness(a Attempt) string {
@@ -81,6 +101,10 @@ func (s Store) harness(a Attempt) string {
 
 func (s Store) grade(a Attempt) string {
 	return filepath.Join(s.Dir, "grades", a.name()+".json")
+}
+
+func (s Store) budget(a Attempt) string {
+	return filepath.Join(s.Dir, "budgets", a.name()+".json")
 }
 
 func readJSON(path string, to any) error {

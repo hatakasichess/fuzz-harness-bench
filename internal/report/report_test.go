@@ -25,7 +25,7 @@ func TestDocumentsMatchTheResults(t *testing.T) {
 		t.Skipf("%d attempts have no grade yet", missing)
 	}
 	for file, parts := range map[string][]string{
-		"README.md":       {Models(entries), Packages(entries), Stable(entries).String()},
+		"README.md":       {Models(entries), Packages(entries), Budgets(entries), Stable(entries).String()},
 		"docs/RESULTS.md": {Bugs(entries)},
 	} {
 		data, err := os.ReadFile(filepath.Join(root, file))
@@ -65,6 +65,11 @@ func entry(model string, number int, alarms bool, rounds ...[]grade.Verdict) Ent
 
 func TestTables(t *testing.T) {
 	const yes, no = grade.Found, grade.Missed
+	measured := entry("m3", 1, false, []grade.Verdict{yes, yes}, []grade.Verdict{yes, yes})
+	measured.Budget = agent.Budget{Budgets: []int{100, 1000}, Needed: [][]int{{100, 1000}, {1000, 0}}}
+	if got := Budgets([]Entry{measured}); !strings.Contains(got, "| Model | 100 | 1000 |") || !strings.Contains(got, "| m3 | 25% | 75% |") {
+		t.Errorf("budgets:\n%s", got)
+	}
 	entries := []Entry{
 		entry("m1", 1, false, []grade.Verdict{yes, yes}, []grade.Verdict{yes, no}),
 		entry("m1", 2, true, []grade.Verdict{yes, no}, []grade.Verdict{yes, no}),
