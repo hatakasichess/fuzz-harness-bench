@@ -1,5 +1,6 @@
-// Three targets: frames built from known values, damaged frames, and any bytes
-// compared with a second decoder that uses encoding/binary.
+// Four targets: frames built from known values, damaged frames, and two that
+// compare with a second decoder that uses encoding/binary: one for any bytes, and
+// one for numbers at the limit of a varint.
 //
 //fhb:expect score >= 95
 package harness
@@ -138,6 +139,23 @@ func second(body []byte) (fr reading.Frame, err error) {
 	return fr, nil
 }
 
+// compare checks one frame, given without its checksum, against second.
+func compare(t *testing.T, body []byte) {
+	want, wantErr := second(body)
+	data := seal(body)
+	before := bytes.Clone(data)
+	got, err := reading.Decode(data)
+	if !bytes.Equal(data, before) {
+		t.Fatalf("the input %x was changed to %x", before, data)
+	}
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("error %v, want %v", err, wantErr)
+	}
+	if got.Meter != want.Meter || got.HasTime != want.HasTime || got.Time != want.Time || !slices.Equal(got.Values, want.Values) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+}
+
 func FuzzBytes(f *testing.F) {
 	for _, flags := range []byte{0, 1, 2, 3} {
 		frame := build(1<<30, flags, 5, []int64{1, -300, 1 << 40})
@@ -150,18 +168,19 @@ func FuzzBytes(f *testing.F) {
 		if long { // 0xfe stands for four bytes of a long varint
 			body = bytes.ReplaceAll(body, []byte{0xfe}, []byte{0xff, 0xff, 0xff, 0xff})
 		}
-		want, wantErr := second(body)
-		data := seal(body)
-		before := bytes.Clone(data)
-		got, err := reading.Decode(data)
-		if !bytes.Equal(data, before) {
-			t.Fatalf("the input %x was changed to %x", before, data)
-		}
-		if !errors.Is(err, wantErr) {
-			t.Fatalf("error %v, want %v", err, wantErr)
-		}
-		if got.Meter != want.Meter || got.HasTime != want.HasTime || got.Time != want.Time || !slices.Equal(got.Values, want.Values) {
-			t.Fatalf("got %+v, want %+v", got, want)
+		compare(t, body)
+	})
+}
+
+func FuzzLongNumber(f *testing.F) {
+	f.Add(uint8(4), byte(0xff), byte(15), false)
+	f.Add(uint8(9), byte(0xff), byte(1), true)
+	f.Fuzz(func(t *testing.T, size uint8, fill, last byte, value bool) {
+		number := append(bytes.Repeat([]byte{fill | 0x80}, int(size%12)), last)
+		if value { // the only value of the frame
+			compare(t, append([]byte{1, 0, 7, 1}, number...))
+		} else { // the number of the meter
+			compare(t, append(append([]byte{1, 0}, number...), 0))
 		}
 	})
 }
