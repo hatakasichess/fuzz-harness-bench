@@ -39,11 +39,12 @@ func Load(s agent.Store) (entries []Entry, missing int, err error) {
 
 // Models has one row for each model.
 func Models(entries []Entry) string {
-	t := table{head: []string{"Model", "Harnesses", "Mean score", "Lowest to highest", "Bugs found", "With a false alarm", "Rejected", "Minutes", "Cost"}}
+	t := table{head: []string{"Model", "Harnesses", "Mean score", "Lowest to highest", "First 30 bugs", "Later 15 bugs", "False alarms", "Rejected", "Minutes", "Cost"}}
 	byModel(entries, func(model string, group []Entry) {
 		var sum, minutes, cost float64
 		low, high := 100.0, 0.0
-		found, bugs, alarms, rejected := 0, 0, 0, 0
+		found, all := map[int]int{}, map[int]int{} // by the set of the bug
+		alarms, rejected := 0, 0
 		for _, e := range group {
 			sum += e.Grade.Score
 			low, high = min(low, e.Grade.Score), max(high, e.Grade.Score)
@@ -56,13 +57,17 @@ func Models(entries []Entry) string {
 				alarms++
 			}
 			for _, r := range e.Grade.Runs {
-				bugs += len(r.Bugs)
-				found += count(r, grade.Found)
+				for _, b := range r.Bugs {
+					all[b.Set]++
+					if b.Verdict == grade.Found {
+						found[b.Set]++
+					}
+				}
 			}
 		}
 		n := float64(len(group))
 		t.add(model, fmt.Sprint(len(group)), fmt.Sprintf("**%.0f**", sum/n), fmt.Sprintf("%.0f–%.0f", low, high),
-			percent(found, bugs), fmt.Sprint(alarms), fmt.Sprint(rejected),
+			percent(found[1], all[1]), percent(found[2], all[2]), fmt.Sprint(alarms), fmt.Sprint(rejected),
 			fmt.Sprintf("%.1f", minutes/n), fmt.Sprintf("$%.2f", cost/n))
 	})
 	return t.String()
@@ -95,17 +100,17 @@ func Packages(entries []Entry) string {
 // Bugs has one row for each bug and says in how many rounds it was found.
 func Bugs(entries []Entry) string {
 	models := names(entries, func(e Entry) string { return e.Model })
-	t := table{head: append([]string{"Package", "Bug", "Kind"}, models...)}
+	t := table{head: append([]string{"Package", "Bug", "Kind", "Set"}, models...)}
 	type key struct{ pkg, bug string }
-	kinds := map[key]string{}
+	bugs := map[key]grade.BugResult{}
 	found, all := map[key]map[string]int{}, map[key]map[string]int{}
 	var order []key
 	for _, e := range entries {
 		for _, r := range e.Grade.Runs {
 			for _, b := range r.Bugs {
 				k := key{e.Package, b.Bug}
-				if kinds[k] == "" {
-					kinds[k] = b.Kind
+				if _, seen := bugs[k]; !seen {
+					bugs[k] = b
 					found[k], all[k] = map[string]int{}, map[string]int{}
 					order = append(order, k)
 				}
@@ -118,7 +123,7 @@ func Bugs(entries []Entry) string {
 	}
 	slices.SortFunc(order, func(a, b key) int { return strings.Compare(a.pkg+" "+a.bug, b.pkg+" "+b.bug) })
 	for _, k := range order {
-		row := []string{k.pkg, k.bug, kinds[k]}
+		row := []string{k.pkg, k.bug, bugs[k].Kind, fmt.Sprint(bugs[k].Set)}
 		for _, m := range models {
 			row = append(row, fmt.Sprintf("%d of %d", found[k][m], all[k][m]))
 		}
@@ -179,16 +184,6 @@ func (s Stability) String() string {
 
 func alarm(e Entry) bool {
 	return slices.ContainsFunc(e.Grade.Runs, func(r grade.Run) bool { return len(r.FalseAlarms) > 0 })
-}
-
-func count(r grade.Run, v grade.Verdict) int {
-	n := 0
-	for _, b := range r.Bugs {
-		if b.Verdict == v {
-			n++
-		}
-	}
-	return n
 }
 
 func percent(part, all int) string {
