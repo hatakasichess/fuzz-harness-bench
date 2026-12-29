@@ -5,6 +5,7 @@
 package harness
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"slices"
@@ -47,9 +48,12 @@ func spread(raw []byte) []int64 {
 }
 
 func FuzzBuilt(f *testing.F) {
-	f.Add(uint32(7), byte(0), uint32(0), []byte{1, 2, 3})
-	f.Add(uint32(1<<31), byte(3), uint32(1700000000), []byte("a longer list of values, more than forty of them"))
-	f.Fuzz(func(t *testing.T, meter uint32, flags byte, clock uint32, raw []byte) {
+	f.Add(uint32(7), byte(0), uint32(0), []byte{1, 2, 3}, false)
+	f.Add(uint32(1<<31), byte(3), uint32(1700000000), []byte("a longer list of values, more than forty of them"), false)
+	f.Fuzz(func(t *testing.T, meter uint32, flags byte, clock uint32, raw []byte, full bool) {
+		if full { // repeat the bytes until the frame has as many values as possible
+			raw = bytes.Repeat(append(raw, 1), reading.MaxValues)
+		}
 		values := spread(raw)
 		got, err := reading.Decode(build(meter, flags, clock, values))
 		if err != nil {
@@ -141,9 +145,15 @@ func FuzzBytes(f *testing.F) {
 		f.Add(frame[:9])
 	}
 	f.Add([]byte{1, 0, 0xff, 0xff, 0xff, 0xff, 0x1f, 0})
+	f.Add([]byte{1, 0, 7, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1})
 	f.Fuzz(func(t *testing.T, body []byte) {
 		want, wantErr := second(body)
-		got, err := reading.Decode(seal(body))
+		data := seal(body)
+		before := bytes.Clone(data)
+		got, err := reading.Decode(data)
+		if !bytes.Equal(data, before) {
+			t.Fatalf("the input %x was changed to %x", before, data)
+		}
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("error %v, want %v", err, wantErr)
 		}

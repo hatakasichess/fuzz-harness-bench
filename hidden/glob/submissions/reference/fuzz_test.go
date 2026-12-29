@@ -130,9 +130,9 @@ func FuzzText(f *testing.F) {
 func FuzzPieces(f *testing.F) {
 	parts := []string{
 		"*", "**", "?", "a", "b", "/", "[a-z]", "[!a]", "[!-~]", "[ab]", `\*`, "[A-Za-z]", "*", "**", "a", "/",
-		"[", "]", "-", "!", `\`, "[a-",
+		"[", "]", "-", "!", `\`, "[a-", `[\a-m]`,
 	}
-	const bytes = "ab/zmxt-Zq*[0"
+	const bytes = "ab/zmxt-Zq*[0\xe9"
 	f.Add([]byte{1, 5, 3, 0, 4}, []byte{0, 6, 0, 7, 1, 4})
 	f.Add([]byte{0, 6, 1, 0}, []byte{9, 4, 2, 0})
 	f.Fuzz(func(t *testing.T, pattern, choice []byte) {

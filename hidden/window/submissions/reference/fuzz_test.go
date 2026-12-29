@@ -76,7 +76,7 @@ func FuzzMessages(f *testing.F) {
 		for i, c := range script {
 			n := m.next + int(c%90) - 40
 			var got, want window.Status
-			if c >= 180 && c%16 == 0 {
+			if c >= 180 && c%4 == 0 {
 				got, want = r.End(uint16(n)), m.finish(n)
 			} else {
 				payload := buffer[:(i+int(c))%len(buffer)]

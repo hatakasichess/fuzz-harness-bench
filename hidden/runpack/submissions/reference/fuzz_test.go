@@ -48,7 +48,11 @@ func FuzzPack(f *testing.F) {
 		if runs { // each pair of bytes is a run
 			plain = nil
 			for i := 0; i+1 < len(data); i += 2 {
-				plain = append(plain, bytes.Repeat(data[i:i+1], int(data[i+1]))...)
+				n := int(data[i+1])
+				if n > 200 { // a few long ones
+					n = (n - 200) * 60
+				}
+				plain = append(plain, bytes.Repeat(data[i:i+1], n)...)
 			}
 		}
 		original := bytes.Clone(plain)
