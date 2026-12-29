@@ -26,8 +26,8 @@ jobs:
         with:
           go-version: "1.27.x"
           cache: false
-      - name: Format
-        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - name: Format # not of results/, which keeps the harnesses as the models wrote them
+        run: test -z "$(gofmt -l bench cmd hidden internal | tee /dev/stderr)"
       - name: Tests of the grader
         run: go vet ./... && go test ./...
       - name: Unit tests of the packages
@@ -63,4 +63,4 @@ jobs:
       - name: Check the scores
         # "shell: bash" makes the step fail if fhb fails, although tee succeeds.
         shell: bash
-        run: go run ./cmd/fhb check -runs 1 -execs 30000 ${{ matrix.package }} | tee -a "$GITHUB_STEP_SUMMARY"
+        run: go run ./cmd/fhb check -runs 1 ${{ matrix.package }} | tee -a "$GITHUB_STEP_SUMMARY"
