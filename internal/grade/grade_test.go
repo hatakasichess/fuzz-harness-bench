@@ -34,7 +34,7 @@ func TestMessage(t *testing.T) {
 }
 
 func TestPatchIsSmall(t *testing.T) {
-	if !strings.Contains(patchedRun, "return errors.New(buf.String())") || strings.Count(patchedRun, "\n") > 12 {
+	if !strings.Contains(patchedRun, "return errors.New(buf.String())") || strings.Count(patchedRun, "\n") > 16 {
 		t.Error("the patch of testing/fuzz.go does more than it should")
 	}
 }

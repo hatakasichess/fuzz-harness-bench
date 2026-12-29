@@ -85,14 +85,17 @@ const (
 				return errors.New(buf.String())
 			}
 `
-	patchedRun = `			if ok := run(&buf, e); !ok {
-				for _, seed := range f.corpus {
-					if reflect.DeepEqual(seed.Values, e.Values) {
-						f.mu.Lock()
-						f.failed = false
-						f.mu.Unlock()
-						return nil
-					}
+	patchedRun = `			// Compared before the run, because the run may change the values.
+			isSeed := false
+			for _, seed := range f.corpus {
+				isSeed = isSeed || reflect.DeepEqual(seed.Values, e.Values)
+			}
+			if ok := run(&buf, e); !ok {
+				if isSeed {
+					f.mu.Lock()
+					f.failed = false
+					f.mu.Unlock()
+					return nil
 				}
 				return errors.New(buf.String())
 			}
