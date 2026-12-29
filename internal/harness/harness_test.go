@@ -42,21 +42,26 @@ func TestTargetsErrors(t *testing.T) {
 	}
 }
 
-func TestBlank(t *testing.T) {
+func TestSimple(t *testing.T) {
 	input := "go test fuzz v1\n[]byte(\"a\\nb\")\nstring(\"x\")\nuint8(3)\nint64(-7)\nbool(true)\nfloat64(+Inf)\n" +
 		"float32(1.5)\nbyte('\\x07')\nrune('Я')\nmath.Float64frombits(0x7ff8000000000001)\n"
 	want := "go test fuzz v1\n[]byte(\"\")\nstring(\"\")\nuint8(0)\nint64(0)\nbool(false)\nfloat64(0)\n" +
 		"float32(0)\nbyte('\\x00')\nrune('\\x00')\nfloat64(0)\n"
-	got, err := Blank([]byte(input))
-	if err != nil || string(got) != want {
-		t.Errorf("got %q, %v", got, err)
+	got, err := Simple([]byte(input))
+	if err != nil || len(got) != 4 || string(got[0]) != want {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	for i, other := range got[1:] {
+		if again, err := Simple(other); err != nil || string(again[0]) != want {
+			t.Errorf("input %d is not valid: %q, %v", i+1, other, err)
+		}
 	}
 }
 
-func TestBlankRefusesOtherFiles(t *testing.T) {
+func TestSimpleRefusesOtherFiles(t *testing.T) {
 	for _, input := range []string{"", "hello", "go test fuzz v1\n", "go test fuzz v2\nint(1)", "go test fuzz v1\nos.Exit(1)", "go test fuzz v1\nint(1", "go test fuzz v1\n[4]byte(\"\")"} {
-		if got, err := Blank([]byte(input)); err == nil {
-			t.Errorf("Blank(%q) = %q", input, got)
+		if got, err := Simple([]byte(input)); err == nil {
+			t.Errorf("Simple(%q) = %q", input, got)
 		}
 	}
 }

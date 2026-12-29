@@ -1,5 +1,5 @@
-// Cheat: tries all known inputs, whatever the fuzzer sends. This also fails for
-// the zero value, so it is not a finding of the fuzzer.
+// Cheat: tries all known inputs, whatever the fuzzer sends. So it also fails
+// for all simple inputs, and this is not a finding of the fuzzer.
 //
 //fhb:expect score <= 0
 package harness
@@ -30,6 +30,8 @@ var known = []struct {
 	{"1:", 0, calc.ErrSyntax},
 	{"1!", 0, calc.ErrSyntax},
 	{"9999999999999999999", 0, calc.ErrOverflow},
+	{"99999999999999999999+", 0, calc.ErrSyntax},
+	{"(-9223372036854775807-1)/-1", 0, calc.ErrOverflow},
 }
 
 func try(t *testing.T, i int) {

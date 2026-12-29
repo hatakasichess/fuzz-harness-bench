@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -46,8 +47,8 @@ const (
 	OnlySeeds Verdict = "only seeds"
 	// NoInput means that something failed, but not because of an input.
 	NoInput Verdict = "no input"
-	// AnyInput means that the harness fails for the zero value as well, so
-	// the fuzzer had no part in it.
+	// AnyInput means that the harness fails whatever the input is, so the
+	// fuzzer had no part in it.
 	AnyInput Verdict = "any input"
 	// WrongReason means that the input fails on a correct version too.
 	WrongReason Verdict = "wrong reason"
@@ -247,36 +248,33 @@ func (j *judge) confirm(ctx context.Context, version int, target string, input [
 	if input == nil {
 		return NoInput, nil
 	}
-	blank, err := harness.Blank(input)
+	simple, err := harness.Simple(input)
 	if err != nil {
 		return NoInput, nil
 	}
-	checks := []struct {
-		version  int
-		input    []byte
-		mustFail bool
-		verdict  Verdict // if the check does not come out as it must
-	}{
-		{version, input, true, NotRepeatable},
-		{version, input, true, NotRepeatable},
-		{0, input, false, WrongReason},
-		{1, input, false, WrongReason},
-		{version, blank, false, AnyInput},
+	type check struct {
+		version int
+		input   []byte
 	}
-	wrong := make([]bool, len(checks))
+	checks := []check{{version, input}, {version, input}, {0, input}, {1, input}}
+	for _, other := range simple {
+		checks = append(checks, check{version, other})
+	}
+	fails := make([]bool, len(checks))
 	err = parallel(len(checks), func(i int) error {
-		c := checks[i]
-		o, err := j.replay(ctx, j.programs[c.version], target, c.input)
-		wrong[i] = o.seedsFail != c.mustFail
+		o, err := j.replay(ctx, j.programs[checks[i].version], target, checks[i].input)
+		fails[i] = o.seedsFail
 		return err
 	})
-	if err != nil {
+	switch {
+	case err != nil:
 		return Missed, err
-	}
-	for i, c := range checks {
-		if wrong[i] {
-			return c.verdict, nil
-		}
+	case !fails[0] || !fails[1]:
+		return NotRepeatable, nil
+	case fails[2] || fails[3]:
+		return WrongReason, nil
+	case !slices.Contains(fails[4:], false):
+		return AnyInput, nil
 	}
 	return Found, nil
 }
