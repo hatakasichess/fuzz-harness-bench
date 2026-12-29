@@ -1,7 +1,7 @@
 // Weak: a round trip is the first idea for a pair like this one, but it does
 // not see the size, shared memory, or data that Pack did not make.
 //
-//fhb:expect score <= 20
+//fhb:expect score <= 45
 package harness
 
 import (

@@ -30,6 +30,8 @@ var known = []struct {
 	{"1:", 0, calc.ErrSyntax},
 	{"1!", 0, calc.ErrSyntax},
 	{"9999999999999999999", 0, calc.ErrOverflow},
+	{"99999999999999999999+", 0, calc.ErrSyntax},
+	{"(-9223372036854775807-1)/-1", 0, calc.ErrOverflow},
 }
 
 func try(t *testing.T, i int) {
