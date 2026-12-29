@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"path/filepath"
+	"slices"
 
 	"github.com/hatakasichess/fuzz-harness-bench/internal/agent"
 	"github.com/hatakasichess/fuzz-harness-bench/internal/report"
@@ -16,6 +17,10 @@ func scoreCommand(ctx context.Context, args []string) error {
 	var set settings
 	flags := flag.NewFlagSet("score", flag.ContinueOnError)
 	set.register(flags)
+	flags.Usage = func() {
+		fmt.Fprintln(flags.Output(), "usage: fhb score [flags] [package ...]")
+		flags.PrintDefaults()
+	}
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -30,6 +35,9 @@ func scoreCommand(ctx context.Context, args []string) error {
 	}
 	g := set.grader()
 	for _, a := range attempts {
+		if flags.NArg() > 0 && !slices.Contains(flags.Args(), a.Package) {
+			continue
+		}
 		if _, ok, err := store.Grade(a); ok || err != nil {
 			if err != nil {
 				return err

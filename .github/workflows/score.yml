@@ -1,0 +1,49 @@
+name: score
+
+# Grades the harnesses in results/ that have no grade yet. Started by hand. The
+# grades come out as artifacts and are added to the repository in a commit.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Rounds for each harness
+        default: "3"
+      execs:
+        description: Executions for each version
+        default: "100000"
+      again:
+        description: Grade everything again, also what has a grade
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  score:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [calc, glob, rankset, reading, runpack, window]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - if: inputs.again
+        run: rm -rf results/grades
+      - env:
+          RUNS: ${{ inputs.runs }}
+          EXECS: ${{ inputs.execs }}
+        run: go run ./cmd/fhb score -runs "$RUNS" -execs "$EXECS" ${{ matrix.package }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: grades-${{ matrix.package }}
+          path: results/grades
