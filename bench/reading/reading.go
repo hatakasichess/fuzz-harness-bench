@@ -57,7 +57,8 @@ type Frame struct {
 //   - ErrVersion or ErrFlags for a wrong first or second byte,
 //   - ErrShort if a part is missing or not complete,
 //   - ErrRange if a meter number, a count or a varint is too large
-//     (a varint is too large if it does not fit in 64 bits),
+//     (a varint is too large if binary.Uvarint reports an overflow for the
+//     bytes that are there),
 //   - ErrTrailing if there are bytes between the last value and the checksum.
 //
 // If the error is not nil, the frame is the zero Frame.
@@ -161,7 +162,9 @@ func (d *decoder) uvarint() (uint64, error) {
 		if err != nil {
 			return 0, err
 		}
-		if shift == 63 && c > 1 {
+		// The tenth byte can only hold the highest bit, and there is no
+		// eleventh one.
+		if shift == 63 && c > 1 && c < 0x80 || shift == 70 {
 			return 0, ErrRange
 		}
 		x |= uint64(c&0x7f) << shift

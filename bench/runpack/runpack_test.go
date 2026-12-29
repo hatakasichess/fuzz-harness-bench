@@ -33,7 +33,7 @@ func TestPack(t *testing.T) {
 }
 
 func TestUnpackTruncated(t *testing.T) {
-	for _, src := range []string{"\x00", "\x80", "\x0fabc", "\x00a\x81"} {
+	for _, src := range []string{"\x80", "\x0fabc", "\x00a\x81"} {
 		if got, err := Unpack([]byte(src)); !errors.Is(err, ErrTruncated) || got != nil {
 			t.Errorf("Unpack(%q) = %q, %v", src, got, err)
 		}

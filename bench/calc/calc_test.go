@@ -45,6 +45,7 @@ func TestEvalErrors(t *testing.T) {
 		{"(1", ErrSyntax},
 		{"1)", ErrSyntax},
 		{"a", ErrSyntax},
+		{"1n2", ErrSyntax},
 		{strings.Repeat("(", MaxDepth+1), ErrDepth},
 		{"1 / 0", ErrDivide},
 		{"1 % 0", ErrDivide},

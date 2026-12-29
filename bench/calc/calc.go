@@ -103,7 +103,7 @@ func parse(expr string) ([]step, error) {
 			waiting = waiting[:len(waiting)-1]
 			depth--
 			i++
-		case !wantValue && level(c) > 0:
+		case !wantValue && c != 'n' && level(c) > 0:
 			for len(waiting) > 0 && level(waiting[len(waiting)-1]) >= level(c) {
 				steps = append(steps, step{op: waiting[len(waiting)-1]})
 				waiting = waiting[:len(waiting)-1]
