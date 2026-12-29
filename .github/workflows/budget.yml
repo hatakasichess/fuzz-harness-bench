@@ -1,0 +1,39 @@
+name: budget
+
+# Measures how many executions the reference harnesses need for each bug.
+# Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Rounds for each package
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  budget:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [calc, glob, rankset, reading, runpack, window]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - shell: bash
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: go run ./cmd/fhb budget -runs "$RUNS" ${{ matrix.package }} | tee -a "$GITHUB_STEP_SUMMARY" budget-${{ matrix.package }}.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: budget-${{ matrix.package }}
+          path: budget-${{ matrix.package }}.md
