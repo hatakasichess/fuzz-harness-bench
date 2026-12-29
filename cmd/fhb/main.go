@@ -17,6 +17,8 @@ const usage = `usage: fhb <command> [flags]
           expected score, and the unit tests must miss every bug
   budget  measures how many executions a harness needs for each bug
   models  asks models for harnesses through Claude Code
+  score   grades the stored harnesses of the models
+  tables  prints the results of the models
 
 "fhb <command> -h" lists the flags.
 `
@@ -31,6 +33,8 @@ func main() {
 		"budget": budgetCommand,
 		"models": modelsCommand,
 		"tool":   toolCommand,
+		"score":  scoreCommand,
+		"tables": tablesCommand,
 	}
 	if len(os.Args) < 2 || commands[os.Args[1]] == nil {
 		fmt.Fprint(os.Stderr, usage)
